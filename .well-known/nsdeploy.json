@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "section_six",
+      "front_man": "rti_clerk",
+      "aliases": [
+        "section_six",
+        "rti_clerk"
+      ],
+      "url": "section_six"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

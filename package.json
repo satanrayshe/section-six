@@ -1,0 +1,12 @@
+{
+  "name": "section-six",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An open agentic website for India's Right to Information Act: draft an RTI application, check its dates, and draft a first appeal.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "dataset": "node scripts/export-dataset.mjs"
+  }
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Section Six: draft an RTI application that asks for records</title>
+  <meta name="description" content="Turn a complaint about a public office in India into a Right to Information application, check its questions and deadlines, and draft a first appeal. An open agentic website: its agent network is public and other sites can call it.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#application">Skip to the application form</a>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="./" aria-label="Section Six, home">
+        <span class="brand-mark" aria-hidden="true">§6</span>
+        <span class="brand-name">Section Six</span>
+      </a>
+      <nav class="steps-nav" aria-label="Steps">
+        <a href="#complaint">1. Complaint</a>
+        <a href="#application">2. Application</a>
+        <a href="#dates">3. Dates</a>
+        <a href="#appeal">4. Appeal</a>
+        <a href="#act">The Act</a>
+        <a href="#assistant" class="nav-assistant">Assistant</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <div class="desk">
+      <section class="intro" aria-labelledby="intro-heading">
+        <p class="eyebrow">Right to Information Act, 2005</p>
+        <h1 id="intro-heading">Turn a complaint into an RTI application that asks for records.</h1>
+        <p class="lede">Any citizen of India can ask a public authority for the information it holds. Applications often come back empty when they ask the officer to explain, leave out a time period, or miss the appeal window. This desk helps you ask for records, shows the dates the Act sets, and drafts a first appeal if no answer comes.</p>
+        <p class="notice"><strong>Not legal advice.</strong> This site drafts documents. You file them yourself on rtionline.gov.in (central authorities), your State's portal, or by post. Nothing you type here is sent to any government office. The form, checks, dates and the Act's text work without an AI key.</p>
+      </section>
+
+      <section id="complaint" class="card" aria-labelledby="complaint-heading">
+        <h2 id="complaint-heading"><span class="step-no">1</span> What went wrong?</h2>
+        <p class="help">Describe the problem in your own words. It stays on this page. The application itself needs no reasons (Section 6(2)).</p>
+        <label for="complaint-text">Your complaint <span id="sample-label" class="tag" hidden>Sample complaint</span></label>
+        <textarea id="complaint-text" rows="4" maxlength="2000"></textarea>
+        <div class="row">
+          <button id="sample-button" type="button" class="secondary">Use the sample complaint</button>
+          <p class="help inline">With an AI key, ask the assistant: "Turn my complaint into RTI questions."</p>
+        </div>
+      </section>
+
+      <section id="application" class="card paper" aria-labelledby="application-heading">
+        <h2 id="application-heading"><span class="step-no">2</span> The application</h2>
+        <form id="application-form" novalidate>
+          <fieldset>
+            <legend>To</legend>
+            <div class="radio-row" role="radiogroup" aria-label="Kind of public authority">
+              <label class="choice"><input id="level-central" type="radio" name="authority-level" value="central"> Central public authority</label>
+              <label class="choice"><input id="level-state" type="radio" name="authority-level" value="state"> State public authority</label>
+            </div>
+            <label for="authority-name">Public authority</label>
+            <input id="authority-name" type="text" maxlength="200" autocomplete="off" placeholder="Such as: Ministry of Railways, or your municipal corporation">
+            <label for="authority-address">Public Information Officer's address <span class="optional">(optional on RTI Online)</span></label>
+            <textarea id="authority-address" rows="2" maxlength="400"></textarea>
+          </fieldset>
+
+          <fieldset>
+            <legend>From</legend>
+            <label for="applicant-name">Your name</label>
+            <input id="applicant-name" type="text" maxlength="120" autocomplete="name">
+            <label for="applicant-address">Address for replies</label>
+            <textarea id="applicant-address" rows="2" maxlength="400" autocomplete="street-address"></textarea>
+            <div class="two">
+              <div>
+                <label for="applicant-email">Email <span class="optional">(optional)</span></label>
+                <input id="applicant-email" type="email" maxlength="120" autocomplete="email">
+              </div>
+              <div>
+                <label for="applicant-phone">Phone <span class="optional">(optional)</span></label>
+                <input id="applicant-phone" type="tel" maxlength="20" autocomplete="tel">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Information sought</legend>
+            <p class="help">Ask for records the office holds: copies of orders, file notings, letters, inspection reports, and the dates written in them. Give each question a time period.</p>
+            <div id="questions-list" class="questions"></div>
+            <div class="row starter">
+              <button id="add-question" type="button" class="secondary">Add a question</button>
+              <label for="starter-select" class="visually-hidden">Starter question</label>
+              <select id="starter-select"></select>
+              <button id="starter-add" type="button" class="secondary">Insert starter</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Options</legend>
+            <label for="language">Headings in</label>
+            <select id="language">
+              <option value="en">English</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+            </select>
+            <label class="choice"><input id="bpl" type="checkbox"> I am below the poverty line and will attach a copy of my BPL certificate</label>
+            <label class="choice"><input id="life-liberty" type="checkbox"> This concerns the life or liberty of a person (reply within 48 hours, Section 7(1))</label>
+          </fieldset>
+        </form>
+      </section>
+
+      <section id="checks" class="card" aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Checks</h2>
+        <dl class="checks">
+          <dt>Length (rule 3 of the central RTI Rules, 2012)</dt>
+          <dd id="check-words"></dd>
+          <dt>RTI Online's request box</dt>
+          <dd id="check-chars"></dd>
+          <dt>Fee</dt>
+          <dd id="check-fee"></dd>
+          <dt>Where to file</dt>
+          <dd id="check-where"></dd>
+          <dt>Question hints</dt>
+          <dd id="check-hints"></dd>
+        </dl>
+        <p class="help">Hints are simple word checks that point to a provision. They are not legal rulings.</p>
+      </section>
+
+      <section id="preview" class="card" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Your application</h2>
+        <pre id="preview-text" class="document" tabindex="0" aria-label="Application preview"></pre>
+        <div class="row">
+          <button id="download-application" type="button">Download as a text file</button>
+          <button id="print-application" type="button" class="secondary">Print</button>
+        </div>
+        <p id="export-status" class="status" role="status"></p>
+      </section>
+
+      <section id="dates" class="card" aria-labelledby="dates-heading">
+        <h2 id="dates-heading"><span class="step-no">3</span> Dates the Act gives you</h2>
+        <div class="two">
+          <div>
+            <label for="received-on">Date the office received it <span class="optional">(online: the date you submitted)</span></label>
+            <input id="received-on" type="date">
+          </div>
+          <div>
+            <label for="registration-no">Registration number <span class="optional">(optional)</span></label>
+            <input id="registration-no" type="text" maxlength="40">
+          </div>
+        </div>
+        <label class="choice"><input id="via-apio" type="checkbox"> I gave it to an Assistant PIO (adds 5 days, Section 5(2))</label>
+        <p id="timeline-message" class="status" role="status"></p>
+        <ol id="timeline-list" class="timeline"></ol>
+      </section>
+
+      <section id="appeal" class="card" aria-labelledby="appeal-heading">
+        <h2 id="appeal-heading"><span class="step-no">4</span> If no proper answer comes</h2>
+        <p class="help">A first appeal goes to an officer senior to the PIO in the same public authority, within 30 days (Section 19(1)). RTI Online says no fee is charged for a first appeal to a central authority.</p>
+        <fieldset>
+          <legend>The reply</legend>
+          <div class="radio-row" role="radiogroup" aria-label="Did a reply come?">
+            <label class="choice"><input id="reply-none" type="radio" name="reply-status" value="none"> No reply came</label>
+            <label class="choice"><input id="reply-received" type="radio" name="reply-status" value="received"> A reply came</label>
+          </div>
+          <label for="reply-date">Date the reply was received</label>
+          <input id="reply-date" type="date">
+          <label for="reply-text">Paste the reply <span class="optional">(optional; the assistant reads it to find unanswered questions)</span></label>
+          <textarea id="reply-text" rows="3" maxlength="6000"></textarea>
+        </fieldset>
+        <fieldset>
+          <legend>The appeal</legend>
+          <label for="faa-address">First Appellate Authority's address <span class="optional">(often printed in the reply, Section 7(8))</span></label>
+          <textarea id="faa-address" rows="2" maxlength="400"></textarea>
+          <label for="appeal-grounds">Grounds of appeal</label>
+          <textarea id="appeal-grounds" rows="5" maxlength="4000"></textarea>
+          <div class="two">
+            <div>
+              <label for="appeal-filed-on">Date you filed the first appeal <span class="optional">(after filing)</span></label>
+              <input id="appeal-filed-on" type="date">
+            </div>
+            <div>
+              <label for="appeal-decision-on">Date its decision came <span class="optional">(if any)</span></label>
+              <input id="appeal-decision-on" type="date">
+            </div>
+          </div>
+        </fieldset>
+        <pre id="appeal-preview" class="document" tabindex="0" aria-label="First appeal preview"></pre>
+        <div class="row">
+          <button id="download-appeal" type="button">Download the appeal</button>
+        </div>
+        <p id="appeal-status" class="status" role="status"></p>
+      </section>
+
+      <section id="act" class="card" aria-labelledby="act-heading">
+        <h2 id="act-heading">The Act, in its own words</h2>
+        <p class="help">Word-for-word text of the provisions this site uses, with the source of each. The assistant quotes from the same text.</p>
+        <label for="section-select">Provision</label>
+        <select id="section-select"></select>
+        <h3 id="section-title"></h3>
+        <blockquote id="section-text" class="quote"></blockquote>
+        <p id="section-note" class="help"></p>
+        <p class="source">Source: <a id="section-source" href="https://rti.dopt.gov.in/" rel="noopener"></a></p>
+        <p class="help">The same text as open data: <a href="data/rti-act-sections.json">data/rti-act-sections.json</a>.</p>
+      </section>
+
+      <section id="other-routes" class="card" aria-labelledby="routes-heading">
+        <h2 id="routes-heading">When RTI is the wrong tool</h2>
+        <p>RTI gets you records from public authorities. A complaint about a bank, an electricity company or a landlord usually has its own route. <a id="plainly-link" href="https://sainath998.github.io/plainly-agent/" rel="noopener">Plainly</a>, an independent agentic website, explains such letters and the complaint routes it knows. If you allow it on a consent card, this site's assistant can ask Plainly's agents for you. They run in your browser, on your AI key.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Section Six</h2>
+        <p>The assistant fills in the form above as you watch: it frames questions, works out dates, quotes the Act and drafts appeal grounds. It asks before it saves a file.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>Section Six</strong> is an open agentic website. Its agent network runs in your browser on the AI key you choose, and any other site can call it.</p>
+        <p><a href="conformance.html">How this site works with other agents</a></p>
+      </div>
+      <div>
+        <p>Agent files: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="section_six.network.json">section_six.network.json</a>, <a href="links.json">links.json</a>. Network URL: <code>/section_six</code> next to the manifest.</p>
+        <p>Law text: the RTI Act, 2005 as on 18 Nov 2025 (DoPT), the central RTI Rules, 2012 (G.S.R. 603(E)), and the RTI Online guidelines. Code under the Apache License 2.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

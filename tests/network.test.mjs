@@ -115,7 +115,8 @@ test("an allowed partner call carries the request and no private context", async
     return {
       invoke: async (request) => {
         sent.push(request);
-        return {cruse: 1, text: "Sample partner answer."};
+        // The runtime reads the partner session's answer from result.
+        return {result: {cruse: 1, text: "Sample partner answer."}, slyData: {}};
       },
     };
   };

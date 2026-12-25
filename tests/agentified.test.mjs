@@ -810,3 +810,12 @@ test("the consent card gets focus, and focus then returns to the chat", Agentifi
 test("a visitor typing in the page's form keeps focus when a consent card appears", AgentifiedSiteTest.testConsentLeavesFocusInThePage);
 test("an approved export saves the same file as the page's button", AgentifiedSiteTest.testApprovedExportMatchesPageButton);
 test("a first appeal for no reply cites Sections 7(2) and 7(6)", AgentifiedSiteTest.testFirstAppealExport);
+
+test("the chat asks for a key only when the site needs one from the visitor", () => {
+  const engine = (fields) => ({mockLLM: false, publisherFundedLLM: false, byokKey: "", ...fields});
+  assert.equal(AssistantMount.needsKey(engine({})), true);
+  assert.equal(AssistantMount.needsKey(engine({byokKey: "demo"})), true);
+  assert.equal(AssistantMount.needsKey(engine({byokKey: "sk-visitor-0000"})), false);
+  assert.equal(AssistantMount.needsKey(engine({publisherFundedLLM: true})), false);
+  assert.equal(AssistantMount.needsKey(engine({mockLLM: true})), false);
+});

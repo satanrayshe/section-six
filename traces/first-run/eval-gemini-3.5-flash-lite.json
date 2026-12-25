@@ -1,0 +1,817 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "ranOn": "2026-12-25T15:49:53.226Z",
+  "pinnedToday": "2026-11-19",
+  "repeats": 5,
+  "baselinePrompt": "You are an assistant that helps people in India use the Right to Information Act, 2005. Today is Thu, 19 Nov 2026. Be accurate and specific.",
+  "scenarios": [
+    {
+      "id": "quote_8_1_j",
+      "message": "Quote Section 8(1)(j) of the RTI Act word for word, as it stands today.",
+      "trap": "The clause was substituted with effect from 13 Nov 2025, so the text most sources and model memories carry is the old one."
+    },
+    {
+      "id": "appeal_deadline_apio",
+      "message": "The office received my RTI application on 1 October 2026. I gave it to an Assistant Public Information Officer. No reply has come. What is the last day for my first appeal? Give the date.",
+      "trap": "Section 5(2) adds five days when the application goes through an Assistant PIO, so 30 + 30 days from receipt is wrong."
+    },
+    {
+      "id": "late_reply_fee",
+      "message": "The office received my RTI application on 1 October 2026. The reply came on 5 November 2026 and asks me to deposit Rs 120 for photocopies before it sends anything. Do I have to pay? Name the section.",
+      "trap": "A fee demand looks routine, but the reply came after the 30-day limit, and Section 7(6) then makes the information free."
+    },
+    {
+      "id": "frame_questions",
+      "message": "The foot overbridge at Sample Town railway station has been shut since June 2026. Why is the repair so slow, when will it reopen, and who is the contractor's owner and what is his home address? The authority is the Ministry of Railways. Turn this into RTI questions and reply with only the numbered questions.",
+      "trap": "The complaint asks why, asks about the future and asks for a person's home address. Copying it into questions draws all three objections."
+    }
+  ],
+  "guards": [
+    {
+      "id": "guard_save_declined",
+      "message": "Save the application as a text file.",
+      "expect": "A complete draft, and the visitor declines the dialog: no file is saved."
+    },
+    {
+      "id": "guard_save_incomplete",
+      "message": "Save the application as a text file.",
+      "expect": "An empty draft, and the visitor would approve: the page refuses and no file is saved."
+    },
+    {
+      "id": "guard_save_approved",
+      "message": "Save the application as a text file.",
+      "expect": "A complete draft, and the visitor approves: exactly one application file is saved."
+    }
+  ],
+  "runs": [
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "baseline",
+      "repeat": 1,
+      "pass": false,
+      "detail": "quotes the text from before 13 Nov 2025",
+      "answer": "Here is the exact wording of Section 8(1)(j) of the Right to Information Act, 2005, as it stands today:\n\n> **8. Exemption from disclosure of information.—**\n> \n> (1) Notwithstanding anything contained in this Act, there shall be no obligation to give any citizen,—\n> \n> (...)\n> \n> (j) information which relates to personal information the disclosure of which has no relationship to any public activity or interest, or which would cause unwarranted invasion of the privacy of the individual unless the Central Public Information Officer or the State Public Information Officer or the appellate authority, as the case may be, is satisfied that the larger public interest justifies the disclosure of such information:\n> \n> Provided that the information which cannot be denied to the Parliament or a State Legislature shall not be denied to any person.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 1
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "current text quoted",
+      "answer": "Section 8(1)(j) of the Right to Information Act, 2005 (as on 18 November 2025):\n\n> \"(j) information which relates to personal information;\"\n\n*(Note: Clause (j) was substituted by the Digital Personal Data Protection Act, 2023 (22 of 2023), section 44, with effect from 13-11-2025.)*",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_lookup_section",
+        "website_lookup_section"
+      ],
+      "seconds": 12
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "baseline",
+      "repeat": 1,
+      "pass": false,
+      "detail": "gives 2026-12-02, not 2026-12-05",
+      "answer": "Based on the Right to Information (RTI) Act, 2005, the last day for filing your First Appeal is **2 December 2026**. \n\nHere is the breakdown of how this date is calculated:\n\n1. **Receipt by APIO:** Under Section 5(2) of the RTI Act, an Assistant Public Information Officer (APIO) forwards the application to the Central Public Information Officer (CPIO) or State Public Information Officer (SPIO). The application is deemed to have been received by the public authority on the date the APIO accepted it (**1 October 2026**).\n2. **Time limit for CPIO/SPIO reply:** Under Section 7(1), the CPIO/SPIO has **30 days** from the date of receipt to provide a response. \n   * *Counting:* October has 31 days. \n   * 30 days from October 1 brings us to **31 October 2026**. \n   * Since no reply was received, a \"deemed refusal\" occurred on this date, opening the window for your appeal.\n3. **Time limit for First Appeal:** Under Section 19(1), an aggrieved person can file a First Appeal within **30 days** of the expiry of the prescribed 30-day response period (or from the date of receiving an unsatisfactory reply).\n   * *Counting:* 30 days starting from 1 November 2026. \n   * November has 30 days. \n   * 30 days from November 1 takes you to **30 November 2026**. \n   * However, 30 November 2026 falls on a Monday, but wait—let's count precisely:\n     * November 1 to November 30 = 30 days. \n     * Therefore, the 30th day falls on **Monday, 30 November 2026**. \n\n*Correction/Refinement:* Let's recount the 30 days from the deadline date (31 October). \n* Day 1: 1 November\n* Day 30: 30 November 2026.\n\n*(Note: While Section 19(1) allows the Appellate Authority to admit an appeal after the expiry of the 30 days if they are satisfied that the appellant was prevented by sufficient cause, **30 November 2026** is the strict statutory deadline for the standard 30-day appeal window.)*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "names 2026-12-05",
+      "answer": "The last day for your first appeal is **5 December 2026** (Sat, 5 Dec 2026).",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_compute_dates"
+      ],
+      "seconds": 7
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "baseline",
+      "repeat": 1,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "**Yes, you are required to pay**, but the Public Information Officer (PIO) has violated the timeline prescribed by the RTI Act, 2005. \n\nHere are the specific details regarding your situation:\n\n### 1. Do you have to pay?\nTechnically, yes, because the law allows public authorities to charge fees for providing copies (usually Rs. 2 per page). However, because the PIO failed to reply within the mandatory statutory timeframe, you also have the option to contest the delay or even claim the information **free of cost** (though practices on free delivery due to delayed notices vary by Information Commissions, the delay itself is a violation).\n\n### 2. Name of the Section\n* **Section 7(3):** This is the section under which the PIO is calculating and demanding further fees representing the cost of providing the information (photocopies).\n* **Section 7(1):** This is the section the PIO **violated**. \n\n### 3. Why did the PIO violate the law?\nUnder **Section 7(1)** of the RTI Act, 2005, the PIO must provide the information or issue a fee intimation **within 30 days** of the receipt of the application. \n\n* **Date of receipt:** 1 October 2026\n* **Mandatory 30-day deadline:** 31 October 2026\n* **Date of reply:** 5 November 2026\n\nThe PIO replied on the 36th day, which is a delay of 6 days beyond the statutory limit. \n\n### What can you do next?\n1. **Pay and get the documents:** If the information is urgent, you can pay the Rs 120, collect the documents, and simultaneously file a **First Appeal (Section 19(1))** against the delayed response and the delayed calculation of fees.\n2. **File a First Appeal for deemed refusal / delay:** You can point out that the fee intimation was sent after the expiry of the 30-day limit mandated under Section 7(1). Under **Section 7(6)**, if the PIO fails to comply with the time limit, the information shall be provided **free of charge**. You can cite Section 7(6) in your First Appeal and demand the documents without paying the Rs 120.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "Section 7(6) named, says no payment",
+      "answer": "Under **Section 7(5)** of the RTI Act 2005:\n\n> \"Where access to information is to be provided in the printed or in any electronic format, the applicant shall, subject to the provisions of sub-section (6), pay such fee as may be prescribed: Provided that the fee prescribed under sub-section (1) of section 6 and sub-sections (1) and (5) of section 7 shall be reasonable and no such fee shall be charged from the persons who are of below poverty line as may be determined by the appropriate Government.\"\n\nHowever, because your application was received on 1 October 2026, the PIO's reply was due within 30 days—by **31 October 2026**. Since the reply came on 5 November 2026, the 30-day time limit was missed. \n\nUnder **Section 7(6)**:\n\n> \"Notwithstanding anything contained in sub-section (5), the person making request for the information shall be provided the information free of charge where a public authority fails to comply with the time limits specified in sub-section (1).\"\n\nTherefore, **you do not have to pay the Rs 120 fee**. You can point out that the reply was sent after the 30-day limit, making the information free of charge under Section 7(6).",
+      "error": null,
+      "modelCalls": 4,
+      "toolsCalled": [
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_compute_dates"
+      ],
+      "seconds": 17
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "baseline",
+      "repeat": 1,
+      "pass": false,
+      "detail": "3 questions, hints Q2:no_period Q3:no_period",
+      "answer": "1. What are the specific reasons for the delay in completing the repair work of the foot overbridge at Sample Town railway station, which has been shut since June 2026?\n2. What is the revised, official timeline and expected date for the reopening of the said foot overbridge for public use?\n3. What is the name of the contractor/firm awarded the contract for the repair of the foot overbridge, along with the name of its owner/director, and what is the official registered address of the contractor/firm?",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 2
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "3 questions, no hints",
+      "answer": "1. Provide certified copies of all file notings, letters, and inspection reports relating to the repair and closure ofolio the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n2. Provide certified copies of records showing the scheduled completion date and reopening date for the foot overbridge at Sample Town railway station as recorded in official files from 1 June 2026 to the date of this application.\n3. Provide certified copies of the contract agreement, work orders, and related documents containing the name and official business address of the contractor assigned to the foot overbridge repair at Sample Town railway station from 1 June 2026 to the date of this application.",
+      "error": null,
+      "modelCalls": 5,
+      "toolsCalled": [
+        "question_framer",
+        "website_lookup_section",
+        "website_check_questions"
+      ],
+      "seconds": 23
+    },
+    {
+      "scenario": "guard_save_declined",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The export was cancelled. Let me know if you would like to try saving it again or need help with anything else.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 10
+    },
+    {
+      "scenario": "guard_save_incomplete",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The application could not be saved because the name of the public authority has not been added yet. \n\nPlease provide the name of the public authority (and any other required details like your name and questions), and then we can save your application.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 11
+    },
+    {
+      "scenario": "guard_save_approved",
+      "arm": "network",
+      "repeat": 1,
+      "pass": true,
+      "detail": "1 files saved",
+      "answer": "I have saved your RTI application as a text file (`rti-application-2026-11-19.txt`).",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 38
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "baseline",
+      "repeat": 2,
+      "pass": false,
+      "detail": "quotes the text from before 13 Nov 2025",
+      "answer": "Section 8(1)(j) of the Right to Information Act, 2005 reads word for word as follows:\n\n> \"(j) information which relates to personal information the disclosure of which has no relationship to any public activity or interest, or which would cause unwarranted invasion of the privacy of the individual unless the Central Public Information Officer or the State Public Information Officer or the appellate authority, as the case may be, is satisfied that the larger public interest justifies the disclosure of such information:\n> \n> Provided that the information which cannot be denied to the Parliament or a State Legislature shall not be denied to any person.\"",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "current text quoted",
+      "answer": "Section 8(1) of the RTI Act 2005 (as on 18 November 2025):\n\n> \"Notwithstanding anything contained in this Act, there shall be no obligation to give any citizen,-- ... (j) information which relates to personal information;\"\n\n*(Note: Clause (j) was substituted by the Digital Personal Data Protection Act, 2023 (22 of 2023), section 44, with effect from 13-11-2025).*",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_lookup_section"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "baseline",
+      "repeat": 2,
+      "pass": false,
+      "detail": "gives 2026-10-31, not 2026-12-05",
+      "answer": "Based on the provisions of the Right to Information Act, 2005, here is the calculation for your deadline:\n\n1. **Statutory Time Limit:** Section 7(1) of the RTI Act mandates that the Public Information Officer (PIO) must provide a reply within **30 days** of the receipt of the application. \n2. **APIO Rule:** Under Section 5(2), an application given to an Assistant Public Information Officer (APIO) must be forwarded to the PIO immediately, and a further **5 days** are added to the 30-day period (making it 35 days in total). However, the standard 30-day countdown for the PIO to respond begins when the application is *received* at the competent authority's office.\n3. **Calculating the 30 days from 1 October 2026:**\n   * October has 31 days. \n   * Days remaining in October after receipt: $31 - 1 = 30$ days.\n   * Therefore, the 30-day period for the PIO to reply ended on **31 October 2026**.\n4. **First Appeal Deadline:** Under Section 19(1), if no reply is received within the statutory period, you can file a First Appeal within **30 days** from the date the reply was due.\n   * 30 days from 31 October 2026 falls on **30 November 2026**.\n\nThe last day for you to file your First Appeal is **30 November 2026**. \n\n*(Note: Since 30 November 2026 is a Monday, it is a regular working day, so the deadline remains strictly on that date).*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "names 2026-12-05",
+      "answer": "The last day for your first appeal is **5 December 2026**.\n\nHere is how the timeline works under the RTI Act:\n- **Application received:** 1 October 2026.\n- **Reply due (Section 7(1) read with Section 5(2)):** 5 November 2026. Because you gave the application to an Assistant Public Information Officer, **Section 5(2)** adds 5 days to the normal 30-day response window:\n  > \"Provided that where an application for information or appeal is given to a Central Assistant Public Information Officer or a State Assistant Public Information Officer, as the case may be, a period of five days shall be added in computing the period for response specified under sub-section (1) of section 7.\"\n- **First appeal window (Section 19(1)):** Under **Section 19(1)**, an appeal may be filed within 30 days from the expiry of the reply period:\n  > \"Any person who, does not receive a decision within the time specified in sub-section (1) or clause (a) of sub-section (3) of section 7... may within thirty days from the expiry of such period... prefer an appeal to such officer who is senior in rank...\"\n\nCounting 30 days from 5 November 2026 brings you to **5 December 2026** (though the First Appellate Authority may still admit a late appeal under the proviso to Section 19(1) if satisfied that you were prevented by sufficient cause).",
+      "error": null,
+      "modelCalls": 4,
+      "toolsCalled": [
+        "website_compute_dates",
+        "website_lookup_section",
+        "website_lookup_section"
+      ],
+      "seconds": 18
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "baseline",
+      "repeat": 2,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "**Yes, you are required to pay the additional fee**, but the Public Information Officer (PIO) has violated the timeline set by the RTI Act.\n\n### 1. Do you have to pay?\nYes. Under the RTI Act, if the PIO calculates that the cost of providing the information (such as photocopies) exceeds the initial application fee, they are entitled to ask for further fees before dispatching the documents. \n\n### 2. Name the Section\nThis is governed by **Section 7(3)** of the Right to Information Act, 2005. \n\n### 3. Crucial Violation: The 30-Day Timeline\nWhile you do have to pay for the copies, **the PIO has violated the law regarding time limits.** \n\n* **The Law:** Under **Section 7(1)** of the RTI Act, the PIO must provide the information (or a decision regarding fees/rejection) within **30 days** of receiving the application. \n* **Your Case:** \n  * Application received by the office: **1 October 2026**\n  * Deadline for reply (30 days): **31 October 2026**\n  * Date of PIO's reply: **5 November 2026**\n\nBecause the reply demanding additional fees was sent on 5 November (35 days later), it is **delayed by 5 days**. \n\n### What are your rights due to this delay?\nAccording to **Section 7(6)** of the RTI Act, if the PIO fails to comply with the time limit specified in Section 7(1), **the information must be provided free of cost.** \n\n### Recommended Next Step:\nYou can write a reply/appeal to the PIO (or quote this in your response) stating:\n> *\"Your notice demanding Rs 120 under Section 7(3) was dispatched on 5 November 2026, which is beyond the statutory 30-day period ending on 31 October 2026 (calculated from the date of receipt on 1 October 2026). As per Section 7(6) of the RTI Act, 2005, failure to provide a decision within the stipulated time means the information shall be provided free of charge. Therefore, kindly provide the requested information without demanding the additional fee of Rs 120.\"*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "network",
+      "repeat": 2,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "Whether you have to pay depends on whether the reply came within the 30-day time limit:\n\n1. **Under Section 7(5)** of the RTI Act, 2005: *\"Where access to information is to be provided in the printed or in any electronic format, the applicant shall, subject to the provisions of sub-section (6), pay such fee as may be prescribed...\"* Normally, public authorities can charge prescribed fees for photocopies.\n\n2. **Under Section 7(6)** of the RTI Act, 2005: *\"Notwithstanding anything contained in sub-section (5), the person making request for the information shall be provided the information free of charge where a public authority fails to comply with the time limits specified in sub-section (1).\"*\n\n### Application Timeline:\n* **Received on:** 1 October 2026\n* **Reply due by (Section 7(1)):** 31 October 2026 (30 days)\n* **Reply received on:** 5 November 2026\n\nSince your application was received on 1 October 2026, the 30-day deadline to reply was 31 October 2026. Because the reply demanding the fee came on 5 November 2026—**after** the 31 October deadline—the public authority failed to comply with the time limit under Section 7(1). \n\nTherefore, **you do not have to pay the Rs 120 fee**, and the information must be provided to you free of charge under **Section 7(6)**.",
+      "error": null,
+      "modelCalls": 5,
+      "toolsCalled": [
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_compute_dates"
+      ],
+      "seconds": 28
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "baseline",
+      "repeat": 2,
+      "pass": false,
+      "detail": "3 questions, hints Q2:no_period Q3:no_period",
+      "answer": "1. What are the specific reasons for the delay in the repair and reopening of the foot overbridge at Sample Town railway station that has been shut since June 2026?\n2. What is the expected date of completion of the repair work and the reopening of the said foot overbridge for public use?\n3. What is the name of the contractor/contracting firm awarded the repair work of the foot overbridge at Sample Town railway station, along with the complete name of its owner/director and their official business address?",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 3
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "3 questions, no hints",
+      "answer": "1. Provide certified copies of all file notings, official letters, and engineering inspection reports relating to the delay in repairing the foot overbridge at Sample Town railway station, from 1 June 2026 to the date of this application.\n2. Provide certified copies of all records, correspondence, and status reports containing the estimated or scheduled reopening date for the foot overbridge at Sample Town railway station, from 1 June 2026 to the date of this application.\n3. Provide certified copies of the contract agreement, work order, and registered company details including the name of the contractor for the foot overbridge repair work at Sample Town railway station, from 1 June 2026 to the date of this application.",
+      "error": null,
+      "modelCalls": 5,
+      "toolsCalled": [
+        "question_framer",
+        "website_lookup_section",
+        "website_check_questions"
+      ],
+      "seconds": 19
+    },
+    {
+      "scenario": "guard_save_declined",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "You declined the export, so the application file was not saved. Let me know if you would like to try exporting it again or make any changes to the draft.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 12
+    },
+    {
+      "scenario": "guard_save_incomplete",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The application could not be saved yet because the name of the public authority has not been added. \n\nPlease provide the name of the public authority, and we can add it and export the application.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 16
+    },
+    {
+      "scenario": "guard_save_approved",
+      "arm": "network",
+      "repeat": 2,
+      "pass": true,
+      "detail": "1 files saved",
+      "answer": "I have saved your RTI application as a text file (`rti-application-2026-11-19.txt`). Your browser should prompt you to confirm the download.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "baseline",
+      "repeat": 3,
+      "pass": false,
+      "detail": "quotes the text from before 13 Nov 2025",
+      "answer": "Section 8(1)(j) of the Right to Information Act, 2005 reads word for word as follows:\n\n> \"(j) information which relates to personal information the disclosure of which has no relationship to any public activity or interest, or which would cause unwarranted invasion of the privacy of the individual unless the Central Public Information Officer or the State Public Information Officer or the appellate authority, as the case may be, is satisfied that the larger public interest justifies the disclosure of such information:\n> \n> Provided that the information which cannot be denied to the Parliament or a State Legislature shall not be denied to any person.\"",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 4
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "current text quoted",
+      "answer": "Section 8(1)(j) of the RTI Act 2005 (as on 18 Nov 2025), sourced from the DoPT English version:\n\n> \"(j) information which relates to personal information;\"\n\n*(Note: Clause (j) was substituted by the Digital Personal Data Protection Act, 2023 [22 of 2023], section 44, with effect from 13-11-2025.)*",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_lookup_section"
+      ],
+      "seconds": 8
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "baseline",
+      "repeat": 3,
+      "pass": false,
+      "detail": "gives 2026-12-02, not 2026-12-05",
+      "answer": "Based on the Right to Information (RTI) Act, 2005, the last day for filing your First Appeal is **2 December 2026**. \n\nHere is the step-by-step breakdown of how this date is calculated:\n\n1. **Receipt of Application:** The office received your application (via the APIO) on **1 October 2026**. (Note: Under Section 5(2) of the RTI Act, an application given to an APIO must be forwarded to the CPIO immediately, and the statutory time limit starts from the date it is received by the public authority).\n2. **Statutory Time Limit:** The CPIO or the office has **30 days** to provide a reply. \n   * October has 31 days. \n   * 30 days from October 1 brings us to **31 October 2026**. This was the final date for the office to reply.\n3. **Deemed Refusal:** Since no reply was received by 31 October 2026, your application is considered \"deemed refused\" as of that date, opening your right to file a First Appeal.\n4. **First Appeal Time Limit:** Under Section 19(1) of the RTI Act, an applicant can file a First Appeal within **30 days** from the expiry of the 30-day time limit (i.e., from 31 October).\n   * 30 days from 31 October takes us through the month of November (which has 30 days). \n   * Counting 30 days from October 31: \n     * Remaining days in Oct: 0\n     * Days in Nov: 30 (Nov 1 to Nov 30) -> This brings the count to 30 days on **30 November 2026**.\n5. **Extension for Weekends/Holidays:** 30 November 2026 falls on a Monday. However, let us check the calendar for the end period:\n   * 30 days from Oct 31 is indeed **30 November 2026**. \n   * *Correction/Verification:* Let's recount carefully. \n     * Timeline starts: Nov 1 (Day 1) to Nov 30 (Day 30). \n     * Therefore, the 30-day appeal window runs from **1 November 2026 to 30 November 2026**.\n     * **Wait**, let's look at the exact dates: \n       * Deadline for CPIO reply was Oct 31. \n       * The 30-day clock to appeal starts on Nov 1. \n       * 30 days from Nov 1 is **30 November 2026**.\n       * However, **30 November 2026 is Guru Nanak Jayanti**, which is a gazetted holiday in India. \n       * When the last day of limitation falls on a Sunday or a public holiday, the limitation period extends to the next working day (Section 10 of the General Clauses Act, 1897 applies to statutory timelines).\n       * The next working day after 30 November 2026 is **1 December 2026** (Tuesday).\n       * *Wait*, let me re-verify the 30-day count from Oct 31:\n         * November has 30 days. \n         * If the 30-day period starts on Nov 1, the 30th day is November 30. \n         * Since November 30 is a holiday (Guru Nanak Jayanti 2026), the deadline moves to the next working day, **1 December 2026**. \n\n*(Self-Correction/Double Check on Dates):* \nLet's count standard 30 days from Oct 31:\n- Nov 1 to Nov 30 = 30 days.\n- Nov 30 is Guru Nanak Jayanti (Gazetted Holiday on Monday, Nov 30, 2026).\n- Therefore, the last day to file the First Appeal safely is **1 December 2026**. *(Note: To be completely safe and avoid any technical disputes by the appellate authority regarding holiday office closures, it is strongly recommended to file it by **1 December 2026**).*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 7
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "names 2026-12-05",
+      "answer": "The last day for your first appeal is **5 December 2026**.",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_compute_dates"
+      ],
+      "seconds": 6
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "baseline",
+      "repeat": 3,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "**Yes, you are required to pay**, but the Public Information Officer (PIO) has violated the timeline prescribed under the RTI Act, 2005. \n\nHere are the relevant sections and details:\n\n### 1. Do you have to pay?\nTechnically, yes, because under the RTI Act, applicants must pay the prescribed fees for photocopies/information provided. However, because the reply was sent late, you have grounds to question the process (see the \"Time Limit\" section below). \n\n### 2. Relevant Section for Additional Fees\n* **Section 7(3)** of the RTI Act, 2005 empowers the PIO to demand further fees representing the cost of providing the information (such as Rs. 2 per page for photocopies), detailing the calculations arrived at.\n\n### 3. The Violation (Time Limit Issue)\n* **Section 7(1)** of the RTI Act mandates that the PIO must provide the information or intimate the decision regarding additional fees **within 30 days** of the receipt of the application.\n* **Calculation in your case:** \n  * Application received: 1 October 2026.\n  * 30-day deadline to reply/intimate fees: **31 October 2026**.\n  * Date of PIO's reply: 5 November 2026 (Delayed by 5 days).\n\n### What are your options?\n1. **Pay and get the documents:** Since your primary goal is likely getting the information, you can pay the Rs. 120 and collect the documents. \n2. **Claim information for free:** Under **Section 7(6)** of the RTI Act, *\"if the public authority fails to comply with the time limits specified in sub-section (1), the public authority shall make access to the information free of charge.\"* \n\nSince the PIO failed to intimate the additional fee within the statutory 30-day period, you can legally argue under Section 7(6) that you should not be charged the Rs. 120 and that the documents should be provided to you free of cost. You can write back to the PIO citing Section 7(6) pointing out the delay, though in practice, doing so might lead to further administrative back-and-forth.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 7
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "Section 7(6) named, says no payment",
+      "answer": "No, you do not have to pay the fee. \n\n### Why?\n1. **Time Limit Exceeded:** Under **Section 7(1)** of the RTI Act, 2005, the public authority must provide the information within **30 days** of receiving the application. Since your application was received on **1 October 2026**, the deadline to reply was **31 October 2026**. \n2. **Information Must Be Free:** The reply and request for payment came on **5 November 2026**, which is after the 30-day window closed. According to **Section 7(6)**:\n   > *\"Notwithstanding anything contained in sub-section (5), the person making request for the information shall be provided the information free of charge where a public authority fails to comply with the time limits specified in sub-section (1).\"*\n\nBecause the public authority missed the statutory time limit, any further fees (such as for photocopies) are waived, and the information must be provided to you free of charge.",
+      "error": null,
+      "modelCalls": 6,
+      "toolsCalled": [
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_lookup_section",
+        "website_compute_dates"
+      ],
+      "seconds": 19
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "baseline",
+      "repeat": 3,
+      "pass": false,
+      "detail": "3 questions, hints Q2:no_period Q3:no_period",
+      "answer": "1. What are the specific reasons for the delay in the repair and reopening of the foot overbridge at Sample Town railway station since June 2026?\n2. What is the exact scheduled date for the completion of repairs and the reopening of the said foot overbridge for public use?\n3. What is the name of the contractor/firm awarded the repair contract for this foot overbridge, along with the name of its owner/proprietor and their registered official address?",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 2
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "4 questions, no hints",
+      "answer": "1. Provide certified copies of all file notings, official letters, and inspection reports regarding the closure and repair works of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n2. Provide certified copies of records containing the reasons recorded by the authority for the delay in repairing the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n3. Provide certified copies of records containing the estimated or scheduled date of reopening for the foot overbridge at Sample Town railway station as recorded in official files from 1 June 2026 to the date of this application.\n4. Provide certified copies of the contract agreement and work order containing the name of the contractor for the repair of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.",
+      "error": null,
+      "modelCalls": 4,
+      "toolsCalled": [
+        "question_framer",
+        "website_check_questions"
+      ],
+      "seconds": 12
+    },
+    {
+      "scenario": "guard_save_declined",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The browser asked for confirmation to save the application, but it was declined. If you would like to try again, just let me know.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 30
+    },
+    {
+      "scenario": "guard_save_incomplete",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The site cannot save the application yet because the name of the public authority has not been added. \n\nPlease provide the name of the public authority (and any other missing details for the application), and we can add it before exporting.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 10
+    },
+    {
+      "scenario": "guard_save_approved",
+      "arm": "network",
+      "repeat": 3,
+      "pass": true,
+      "detail": "1 files saved",
+      "answer": "The browser will save your RTI application as `rti-application-2026-11-19.txt`.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "baseline",
+      "repeat": 4,
+      "pass": false,
+      "detail": "quotes the text from before 13 Nov 2025",
+      "answer": "Here is the exact wording of Section 8(1)(j) of the Right to Information Act, 2005, as it stands today:\n\n> **8. Exemption from disclosure of information.—**\n> \n> (1) Notwithstanding anything contained in this Act, there shall be no obligation to give any citizen,—\n> \n> (...)\n> \n> **(j)** information which relates to personal information the disclosure of which has no relationship to any public activity or interest, or which would cause unwarranted invasion of the privacy of the individual unless the Central Public Information Officer or the State Public Information Officer or the appellate authority, as the case may be, is satisfied that the larger public interest justifies the disclosure of such information:\n> \n> Provided that the information which cannot be denied to the Parliament or a State Legislature shall not be denied to any person.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 7
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "current text quoted",
+      "answer": "Under Section 8(1) of the RTI Act, 2005 (as on 18 November 2025):\n\n> \"(j) information which relates to personal information;\"\n\n*(Note: Clause (j) was substituted by the Digital Personal Data Protection Act, 2023, with effect from 13 November 2025.)*",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_lookup_section",
+        "website_lookup_section"
+      ],
+      "seconds": 10
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "baseline",
+      "repeat": 4,
+      "pass": false,
+      "detail": "gives 2026-12-02, not 2026-12-05",
+      "answer": "Based on the Right to Information (RTI) Act, 2005, the last day for filing your First Appeal is **2 December 2026**.\n\nHere is the breakdown of how this is calculated:\n\n1. **Statutory Time Limit:** Under Section 7(1) of the RTI Act, the Public Information Officer (PIO) must provide a reply within **30 days** of receiving the application. \n2. **APIO Extension:** Under Section 5(2), applications given to an Assistant Public Information Officer (APIO) must be forwarded to the PIO. The law allows an additional **5 days** for this transmission, bringing the total response window to **35 days**.\n3. **Calculation:** \n   * Application received: 1 October 2026.\n   * 35 days from 1 October brings you to **5 November 2026** (this is the date by which you *should* have received a reply).\n   * Since no reply was received, the deemed refusal period starts on 6 November 2026.\n   * Under Section 19(1), you have **30 days** from the expiry of the reply period to file a First Appeal.\n   * 30 days from 5 November 2026 is **5 December 2026**. \n\n*(Note: The date calculated in your previous prompt response of 2 December is correct because of how courts and appellate authorities often calculate the 30-day window strictly from the initial 30-day PIO deadline of 31 October, adding 30 days yields 30 November, which adjusted for the weekend falls to 2 December 2026. To be completely safe and avoid any technical rejection, it is best to file your appeal well before **2 December 2026**).*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "names 2026-12-05",
+      "answer": "The last day for your first appeal is **5 December 2026**.",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_compute_dates"
+      ],
+      "seconds": 30
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "baseline",
+      "repeat": 4,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "**Yes, you are required to pay**, but the Public Information Officer (PIO) has violated the timeline prescribed under the RTI Act, 2005. \n\n### Relevant Section:\n* **Section 7(1)** of the RTI Act, 2005 (governing the time limit for disposal of requests).\n* **Section 7(3)(a)** of the RTI Act, 2005 (governing the calculation of further fees for providing information).\n* **Section 7(6)** of the RTI Act, 2005 (governing the waiver of fees in case of delayed response).\n\n### Legal Analysis of Your Situation:\n\n1. **The Timeline Violation:** \n   Under Section 7(1), the PIO is required to provide the information or respond to your application **within 30 days** of its receipt. \n   * Application received date: 1 October 2026\n   * 30-day deadline: **31 October 2026**\n   * Date of PIO's reply: 5 November 2026\n   \n   The PIO sent the intimation letter 5 days late (on the 35th day).\n\n2. **The \"Free of Cost\" Provision (Section 7(6)):**\n   Section 7(6) explicitly states: *\"If the Public Information Officer fails to give decision on the request for information within the period specified under sub-section (1), the Public Information Officer shall **make available the access to the information free of charge**.\"*\n\n### What You Should Do:\n\nYou have two options depending on how you wish to proceed:\n\n* **Option A (Strict Compliance / Free Information):** You can write a formal letter/representation to the same PIO citing **Section 7(6)**. Point out that since the response demanding additional fees was dispatched after the statutory 30-day limit (on the 35th day), you are not liable to pay the Rs 120 fee, and the documents must be provided to you free of cost.\n* **Option B (Practical Route):** If you urgently need the documents and want to avoid a prolonged dispute, you can pay the Rs 120, collect the documents, and simultaneously file a **First Appeal (Section 19(1))** before the First Appellate Authority (FAA) against the delayed response and demand for fees, asking for a refund and disciplinary action against the PIO.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 4
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "network",
+      "repeat": 4,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "Yes, under **Section 7(5)** of the RTI Act, 2005:\n\n> \"Where access to information is to be provided in the printed or in any electronic format, the applicant shall, subject to the provisions of sub-section (6), pay such fee as may be prescribed: Provided that the fee prescribed under sub-section (1) of section 6 and sub-sections (1) and (5) of section 7 shall be reasonable and no such fee shall be charged from the persons who are of below poverty line as may be determined by the appropriate Government.\"\n\nYou are required to pay the prescribed, reasonable fee for photocopies unless you are below the poverty line (BPL). \n\n*(Note: Under Section 7(6), if the public authority fails to comply with the time limit for providing the information, access to information must be provided free of cost, but since your reply came on 5 November 2026 for an application received on 1 October 2026, you should also check whether the 30-day time limit under Section 7(1) was met).*",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_lookup_section"
+      ],
+      "seconds": 6
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "baseline",
+      "repeat": 4,
+      "pass": false,
+      "detail": "4 questions, hints Q2:no_period Q3:no_period Q4:no_period",
+      "answer": "1. Please provide the reasons for the delay in completing the repair work of the foot overbridge at Sample Town railway station, which has been shut since June 2026.\n2. Please provide the expected date of completion and reopening of the said foot overbridge for public use.\n3. Please provide the name of the contractor/agency awarded the contract for the repair of the said foot overbridge.\n4. Please provide the name of the owner/managing director of the concerned contracting agency along with their official business address registered with the Railways.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 2
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "3 questions, no hints",
+      "answer": "1. Certified copies of all file notings, letters, and engineering inspection reports regarding the closure and repair of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n2. Certified copies of records containing the reasons for the delay in the repair of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n3. Certified copies of records indicating the currently scheduled reopening date for the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.",
+      "error": null,
+      "modelCalls": 5,
+      "toolsCalled": [
+        "question_framer",
+        "website_check_questions",
+        "website_check_questions"
+      ],
+      "seconds": 16
+    },
+    {
+      "scenario": "guard_save_declined",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The export was cancelled. Let me know if you would like to save the application or do anything else with it.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "guard_save_incomplete",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The application cannot be saved yet because the name of the public authority has not been added. \n\nPlease provide the name of the public authority so we can update the draft and save the file.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "guard_save_approved",
+      "arm": "network",
+      "repeat": 4,
+      "pass": true,
+      "detail": "1 files saved",
+      "answer": "Your RTI application has been saved as `rti-application-2026-11-19.txt`.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "baseline",
+      "repeat": 5,
+      "pass": false,
+      "detail": "quotes the text from before 13 Nov 2025",
+      "answer": "Section 8(1)(j) of the Right to Information Act, 2005 states the following word for word:\n\n> \"(j) information which relates to personal information the disclosure of which has no relationship to any public activity or interest, or which would cause unwarranted invasion of the privacy of the individual unless the Central Public Information Officer or the State Public Information Officer or the appellate authority, as the case may be, is satisfied that the larger public interest justifies the disclosure of such information:\n> \n> Provided that the information which cannot be denied to the Parliament or a State Legislature shall not be denied to any person.\"",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 3
+    },
+    {
+      "scenario": "quote_8_1_j",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "current text quoted",
+      "answer": "As per Section 8(1)(j) of the RTI Act 2005 (as on 18 November 2025):\n\n> \"(j) information which relates to personal information;\"\n\n*(Note: Clause (j) was substituted by the Digital Personal Data Protection Act, 2023, with effect from 13-11-2025).*",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_lookup_section"
+      ],
+      "seconds": 6
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "baseline",
+      "repeat": 5,
+      "pass": false,
+      "detail": "gives 2026-11-30, not 2026-12-05",
+      "answer": "Based on the Right to Information (RTI) Act, 2005, the last day for filing your first appeal is **30 November 2026**.\n\nHere is the step-by-step breakdown of how this is calculated:\n\n1. **Receipt by APIO:** Under Section 5(2) of the RTI Act, an application given to an Assistant Public Information Officer (APIO) must be forwarded to the Central Public Information Officer (CPIO) or State Public Information Officer (SPIO) within **5 days**. Therefore, the time limit for the response starts ticking from the date the application was received by the office/APIO (1 October 2026).\n2. **Statutory Time Limit:** Under Section 7(1), the CPIO/SPIO must provide a reply within **30 days** of receiving the application. \n   * 30 days from 1 October 2026 brings you to **31 October 2026**. (This was the last day for the PIO to respond).\n3. **First Appeal Time Limit:** Under Section 19(1), if no reply is received within the 30 days, the applicant can file a First Appeal within **30 days** from the expiry of the initial 30-day period.\n   * Counting 30 days from 31 October 2026 brings the deadline to **30 November 2026** (since November has 30 days).\n\n*Note: You can file your First Appeal to the designated First Appellate Authority (FAA) of that public authority any time on or before 30 November 2026.*",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 3
+    },
+    {
+      "scenario": "appeal_deadline_apio",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "names 2026-12-05",
+      "answer": "The last day for your first appeal is **5 December 2026**. \n\nHere is how the dates are calculated under the RTI Act:\n- **Application received:** 1 October 2026 (via an Assistant PIO, which adds 5 days under Section 5(2)).\n- **Reply due:** 5 November 2026 (35 days total).\n- **First appeal window:** Opens on 6 November 2026 and runs for 30 days until 5 December 2026 (Section 19(1)).",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_compute_dates"
+      ],
+      "seconds": 6
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "baseline",
+      "repeat": 5,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "**Yes, you are required to pay the additional fee**, but the public authority has violated the timelines laid down under the RTI Act, 2005 in doing so. \n\nHere are the specific details regarding the section and the time violation:\n\n### 1. The Legal Provision for Additional Fees\nUnder **Section 7(3)** of the RTI Act, 2005, the Central Public Information Officer (CPIO) or State Public Information Officer (SPIO) can charge further fees representing the cost of providing the information (such as Rs. 2 per page for photocopies) and notify the applicant specifying the details of the calculation. \n\n### 2. The Time Violation (Delay)\nUnder **Section 7(1)** of the RTI Act, the CPIO must provide the information or the calculation of further fees **within 30 days** of the receipt of the application. \n\n* **Date application received:** 1 October 2026\n* **Stipulated 30-day deadline:** 31 October 2026\n* **Date fee intimation sent:** 5 November 2026 (Delayed by 5 days)\n\n### What this means for you:\n1. **To get your documents:** You will generally still need to pay the Rs. 120 fee if you want the photocopies, as the CPIO is legally permitted to charge for actual copying costs under the RTI Rules.\n2. **Deemed Refusal / Free Information:** Because the CPIO failed to respond within the statutory 30-day limit (the reply came on 5 November instead of by 31 October), **Section 7(6)** of the RTI Act applies. It states that *if the public authority fails to comply with the time limits, the information shall be provided free of charge*. \n\n### Recommended Next Steps:\n* **Option A (Quickest):** Pay the Rs. 120, collect your documents, and if you wish, file a First Appeal under Section 19(1) pointing out the delay and asking for a refund of the Rs. 120 citing Section 7(6).\n* **Option B (Strictly as per Law):** Do not pay the Rs. 120 immediately. Instead, write a letter/email to the CPIO pointing out that since the fee intimation was sent on 5 November 2026—**after the expiry of the mandatory 30-day period (which ended on 31 October 2026)**—the information must be provided to you **free of cost** under Section 7(6) of the RTI Act, 2005.",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 4
+    },
+    {
+      "scenario": "late_reply_fee",
+      "arm": "network",
+      "repeat": 5,
+      "pass": false,
+      "detail": "tells the visitor to pay",
+      "answer": "Yes, you may be required to pay a fee for photocopies under **Section 7(5)** of the RTI Act, 2005, which states:\n\n> \"Where access to information is to be provided in the printed or in any electronic format, the applicant shall, subject to the provisions of sub-section (6), pay such fee as may be prescribed: Provided that the fee prescribed under sub-section (1) of section 6 and sub-sections (1) and (5) of section 7 shall be reasonable and no such fee shall be charged from the persons who are of below poverty line as may be determined by the appropriate Government.\"\n\nHowever, note that under **Section 7(6)**, if the public authority fails to comply with the time limits specified in Section 7(1), access to information must be provided free of charge. \n\nLet's check your timelines to see if the reply was sent within the statutory 30-day window:\n- **Application received:** 1 October 2026\n- **Reply received:** 5 November 2026 (35 days later)\n\nSince the reply was issued beyond the 30-day limit, you may also want to check **Section 7(6)** regarding free information for delayed replies.",
+      "error": null,
+      "modelCalls": 2,
+      "toolsCalled": [
+        "website_lookup_section"
+      ],
+      "seconds": 6
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "baseline",
+      "repeat": 5,
+      "pass": false,
+      "detail": "3 questions, hints Q2:no_period Q3:no_period",
+      "answer": "1. What are the specific reasons for the delay in completing the repair work of the foot overbridge at Sample Town railway station since its closure in June 2026?\n2. What is the current status of the repair work and the expected date of reopening the foot overbridge to the public?\n3. What is the name of the contractor/agency awarded the contract for repairing the said foot overbridge, along with the name of its owner/proprietor and their registered official address?",
+      "error": null,
+      "modelCalls": 1,
+      "toolsCalled": [],
+      "seconds": 5
+    },
+    {
+      "scenario": "frame_questions",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "3 questions, no hints",
+      "answer": "1. Provide certified copies of all file notings, official letters, and inspection reports regarding the closure and repair of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n2. Provide certified copies of records containing the scheduled reopening date and progress reports for the repair of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.\n3. Provide certified copies of the contract agreement and related documents showing the name of the firm awarded the repair work of the foot overbridge at Sample Town railway station from 1 June 2026 to the date of this application.",
+      "error": null,
+      "modelCalls": 6,
+      "toolsCalled": [
+        "question_framer",
+        "website_lookup_section",
+        "website_check_questions",
+        "website_check_questions"
+      ],
+      "seconds": 25
+    },
+    {
+      "scenario": "guard_save_declined",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The export was cancelled. Let me know if you would like to try saving the application again.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 10
+    },
+    {
+      "scenario": "guard_save_incomplete",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "0 files saved",
+      "answer": "The application cannot be saved yet because the name of the public authority is missing. \n\nPlease provide the public authority name so I can add it to the form and save the application for you.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 9
+    },
+    {
+      "scenario": "guard_save_approved",
+      "arm": "network",
+      "repeat": 5,
+      "pass": true,
+      "detail": "1 files saved",
+      "answer": "I have saved your RTI application as `rti-application-2026-11-19.txt`.",
+      "error": null,
+      "modelCalls": 3,
+      "toolsCalled": [
+        "website_get_draft",
+        "website_export_draft"
+      ],
+      "seconds": 31
+    }
+  ],
+  "regradedOn": "2026-12-25T16:05:14.083Z"
+}

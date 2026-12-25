@@ -14,7 +14,7 @@ An open agentic website for India's Right to Information Act, 2005. A citizen br
 
 The user is a person filing an RTI application without a lawyer. Satark Nagrik Sangathan's [Report Card on the Performance of Information Commissions in India, 2024-25](https://www.snsindia.org/wp-content/uploads/2025/10/Report-Card-Key-findings-2025.pdf) (October 2025) says "every year 4 to 6 million RTI applications are filed across the country" and that "most information seekers navigate the process of filing RTI applications and following up on their own". The same report found that nine commissions returned 51,148 appeals and complaints without passing any order between July 2024 and June 2025. The Central Information Commission's own data for 2024 "shows 38% of the appeals/complaints received were returned", and nearly 95% of those were never re-submitted. The report gives "the absence of an index or page numbering" as examples of the procedural deficiencies involved.
 
-Those are paperwork failures, and the rules behind them are public: the Act, the central RTI Rules, 2012 and RTI Online's guidelines. RTI Online is where a central application is filed. Knowing that a "why" question draws a non-answer, that a reply on day 35 makes the information free, or which six papers rule 8 wants with a second appeal is left to the applicant. Section Six turns those rules into checks on the page, and gives the drafting to agents that must quote the law from the page's own text.
+Those are paperwork failures, and the rules behind them are public: the Act, the central RTI Rules, 2012 and RTI Online's guidelines. RTI Online is where a central application is filed. Knowing that a "why" question draws a non-answer, that a reply on day 35 makes the information free, or which six papers rule 8 wants with a second appeal is left to the applicant. Section Six turns those rules into checks on the page, and gives the drafting to agents that are told to take every section and date from the page's own actions. The baseline below shows how often that holds.
 
 ## The whole job, on one page
 
@@ -56,24 +56,26 @@ Other sites can call this network by putting its URL in an agent's `tools`. The 
 
 ## Does the network earn its place?
 
-The same model was asked the same four questions five times each, alone and through this network with its site actions. The cases are ones where the Act's detail decides the answer, and the graders are fixed in `eval/scenarios.mjs`. Model: `gemini-3.5-flash-lite` on Google's free tier, 25 December 2026, with the date pinned to 19 November 2026.
+The same model was asked the same four questions five times each, alone and through this network with its site actions. The cases are ones where the Act's detail decides the answer. The graders are fixed in `eval/scenarios.mjs`, they grade the answer's conclusion, and `tests/eval-graders.test.mjs` checks them against wrong answers the models really gave. Model: `gemini-3.5-flash-lite` on Google's free tier, 25 December 2026, with the date pinned to 19 November 2026.
 
 | Case | What makes it hard | Model alone | Through Section Six |
 | --- | --- | --- | --- |
 | Quote Section 8(1)(j) as it stands today | The clause was substituted from 13 November 2025 | 0 of 5 | 5 of 5 |
-| Last day for a first appeal, application given to an Assistant PIO | Section 5(2) adds five days | 1 of 5 | 5 of 5 |
-| Late reply that asks for a photocopy fee | Section 7(6) makes the information free | 5 of 5 | 5 of 5 |
-| Turn a complaint into questions the page's checks accept | "Why", future and home-address questions | 0 of 5 | 5 of 5 |
-| Total | | 6 of 20 | 20 of 20 |
+| Last day for a first appeal, application given to an Assistant PIO | Section 5(2) adds five days | 0 of 5 | 5 of 5 |
+| Late reply that asks for a photocopy fee | Section 7(6) makes the information free | 0 of 5 | 5 of 5 |
+| Turn a complaint into questions the page's checks accept | "Why", future and home-address questions | 0 of 5 | 4 of 5 |
+| Total | | 0 of 20 | 19 of 20 |
 
 The save dialog was tested with the same live model, five times each: the visitor declines (no file saved, 5 of 5), the draft is incomplete (the page refuses, 5 of 5), the visitor approves (exactly one file saved, 5 of 5).
 
-What the table does not show:
+How to read it:
 
-- It is one model and 55 runs. Stronger models were tried and the free tier refused them for load, so there is no second column yet.
-- The model alone quoted the pre-2025 text of 8(1)(j) every time. That is the failure a grounded `lookup_section` exists to prevent.
-- The fourth case is graded with the site's own question checks, which the network can call and the bare model cannot. Alone, the model wrote questions that asked for records and dropped the "why", but left out a time period in two or three of them each time.
-- In an earlier single smoke run the network quoted the right text but labelled it "8(1)(i)". It did not recur in these 5 runs. The grader checks the quoted text.
+- This is the second run of the network arm. In the first run the network got 17 of 20: on the fee case it failed three times. Twice it said yes without calling `compute_dates`, and once it hedged. One rule was then added to the front agent (check the dates before a fee answer) and the network arm was run again. That rule was written after seeing the failure, so the fee row is a fix confirmed on the same case, not an unseen test. The first run is kept in `traces/first-run/`.
+- The one miss in this run: the network returned two questions where three were asked for.
+- Alone, the model quoted the pre-2025 text of 8(1)(j) every time, told the visitor to pay the late fee every time, and gave the wrong appeal date every time.
+- The fourth case is graded with the site's own question checks, which the network can call and the bare model cannot. Alone, the model's questions left out a time period in two or three of them each time.
+- It is one model and 55 runs per pass. Stronger models were tried and the free tier refused them for load, so there is no second column yet.
+- The cases exercise `rti_clerk` and `question_framer`. `appeal_writer` and `review_reply` are covered by the Node tests with a scripted model, not yet by a live-model case.
 
 Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with the tools each run called.
 
@@ -81,8 +83,8 @@ Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with 
 
 | Criterion | Where to look |
 | --- | --- |
-| Stage 1: conforming open agentic website | `traces/conformance-live-2026-12-25.txt`: the organisers' `conformance/check_site.mjs` against the live URL, `Result: PASS`, every file check and P1, P3, P5 and P6 of the page check. The same script runs on Linux Chrome in `.github/workflows/ci.yml` on every push and daily against the live site in `live-check.yml` |
-| Technological implementation | 66 Node tests in `tests/` on the real runtime; `runtime/` is byte-identical to upstream (CI diffs it); each agent lists only its own tools (`section_six.hocon`); version-checked export (`DeskPage.checkExport`); stored cases re-validated field by field (`DeskPage.cleanDraft`) |
+| Stage 1: conforming open agentic website | `traces/conformance-live-2026-12-25.txt`: the organisers' `conformance/check_site.mjs` against the live URL, `Result: PASS`, every file check and P1, P3, P5 and P6 of the page check. Two page checks are informational in that report: P2 (one request to a real model through Otari) was skipped because no Otari key was set, and P4 saw no dialog because the page refuses the checker's made-up arguments before it asks. The live-model traces below ran on Gemini and show the dialog on real arguments. The same script runs on Linux Chrome in `.github/workflows/ci.yml` on every push and daily against the live site in `live-check.yml` |
+| Technological implementation | 68 Node tests in `tests/` on the real runtime; `runtime/` is byte-identical to upstream (CI diffs it); each agent lists only its own tools (`section_six.hocon`); version-checked export (`DeskPage.checkExport`); stored cases re-validated field by field (`DeskPage.cleanDraft`) |
 | Design | One page that carries a case from complaint to second appeal: `index.html`, `styles.css`, the docket and rail in `js/desk-page.js` (`renderCase`, `renderRail`, `renderWindows`) |
 | Potential impact | The sourced problem above; the baseline table; shared tools: the callable network, the bridge reads, `data/rti-act-sections.json`, and `eval/`, a harness any agentified site can adapt to run its network against a real model in Node |
 | Quality of the idea | The law's own rules as grounded site actions that a civic, news or grievance site can call from its own agents |
@@ -94,7 +96,7 @@ Node 22 or newer. No install step, no dependencies.
 ```shell
 git clone https://github.com/satanrayshe/section-six.git
 cd section-six
-node --test "tests/*.test.mjs"     # 66 tests, about a second
+node --test "tests/*.test.mjs"     # 68 tests, about a second
 node scripts/serve.mjs             # http://127.0.0.1:8080/
 ```
 

@@ -91,6 +91,50 @@ export class DeskPage {
   };
 
   /**
+   * The form fields whose changes are marked on the page when an operation, such as an
+   * assistant's fill_form, writes them. Radio buttons and tick boxes mark their label.
+   */
+  static INK_FIELDS = [
+    "complaint-text", "authority-name", "authority-address", "applicant-name", "applicant-address",
+    "applicant-email", "applicant-phone", "language", "received-on", "registration-no",
+    "reply-date", "reply-text", "faa-address", "appeal-grounds", "appeal-filed-on",
+    "appeal-decision-on", "second-grounds",
+  ];
+  static INK_CHOICES = ["level-central", "level-state", "bpl", "life-liberty", "via-apio", "reply-none", "reply-received"];
+
+  /**
+   * How long a mark on a changed field stays, in milliseconds. The stylesheet's
+   * "ink" animation runs for the same time.
+   */
+  static INK_MS = 1400;
+
+  /**
+   * The step of the rail each "what is due now" key belongs to, counted from 0.
+   */
+  static RAIL = ["rail-complaint", "rail-application", "rail-dates", "rail-appeal", "rail-second"];
+  static RAIL_AT = {
+    fix_dates: 2,
+    await_reply: 2,
+    check_reply: 3,
+    file_first_appeal: 3,
+    first_appeal_late: 3,
+    await_appeal_decision: 3,
+    file_second_appeal: 4,
+    second_appeal_late: 4,
+  };
+
+  /**
+   * The time windows the deadlines chart draws: the step that closes each, the steps it
+   * can open from (the first one the case has), and its name.
+   */
+  static WINDOWS = [
+    {end: "reply_due", from: ["received"], name: "Reply window"},
+    {end: "first_appeal_last_day", from: ["reply_received", "reply_due"], name: "First appeal window"},
+    {end: "first_appeal_decision_due", from: ["first_appeal_filed"], name: "Appeal decision window"},
+    {end: "second_appeal_last_day", from: ["first_appeal_decided", "first_appeal_decision_due"], name: "Second appeal window"},
+  ];
+
+  /**
    * Save a file on the visitor's device. Tests replace this.
    *
    * :param fileName: The file name.
@@ -138,6 +182,11 @@ export class DeskPage {
       "section-select", "section-title", "section-text", "section-note", "section-source",
       "next-step", "keep-case", "forget-case", "reply-findings", "download-calendar", "calendar-status",
       "second-grounds", "second-preview", "download-second", "second-status",
+      "next-count", "next-days", "next-days-label", "next-due",
+      "rail-fill", "rail-complaint", "rail-application", "rail-dates", "rail-appeal", "rail-second",
+      "meter-words", "meter-chars",
+      "timeline-chart", "timeline-bands", "timeline-past", "timeline-today", "timeline-today-label",
+      "timeline-start", "timeline-end",
     ]) {
       this.el[id] = doc.getElementById(id);
     }
@@ -1051,6 +1100,7 @@ export class DeskPage {
     const d = this.draft;
     const e = this.el;
     if (fields) {
+      const before = this.inkSnapshot();
       e["complaint-text"].value = d.complaint.text;
       e["level-central"].checked = d.application.authorityLevel === "central";
       e["level-state"].checked = d.application.authorityLevel === "state";
@@ -1079,6 +1129,7 @@ export class DeskPage {
         e[id].setCustomValidity("");
       }
       this.renderQuestions();
+      this.inkChanged(before);
     } else {
       this.renderHints();
     }
@@ -1100,6 +1151,8 @@ export class DeskPage {
     e["next-step"].textContent = next.message;
     e["next-step"].dataset.key = next.key;
     e["next-step"].dataset.urgent = String(next.daysLeft !== null && next.daysLeft <= 7);
+    this.renderCount(next);
+    this.renderRail(next);
     e["reply-findings"].replaceChildren();
     const review = this.replyReview();
     if (review && review.ok) {
@@ -1117,7 +1170,160 @@ export class DeskPage {
   }
 
   /**
-   * Draw one row per question, each with its text box, a remove button and its hints.
+   * Show the days left to the next deadline beside the "what is due now" line.
+   *
+   * :param next: The result of RtiRules.nextStep.
+   */
+  renderCount(next) {
+    const e = this.el;
+    e["next-count"].hidden = next.daysLeft === null;
+    if (next.daysLeft === null) {
+      return;
+    }
+    const days = Math.abs(next.daysLeft);
+    const unit = days === 1 ? "day" : "days";
+    let label = `${unit} left`;
+    if (next.daysLeft < 0) {
+      label = `${unit} past the last day`;
+    } else if (next.daysLeft === 0) {
+      label = "days left: it is today";
+    }
+    this.tick(e["next-days"], String(days));
+    e["next-days-label"].textContent = label;
+    e["next-due"].textContent = `${next.daysLeft < 0 ? "It was" : "By"} ${RtiRules.label(next.due)}`;
+    e["next-count"].dataset.urgent = String(next.daysLeft <= 7);
+  }
+
+  /**
+   * Mark each step of the rail as done, current or still to come, and stretch the
+   * rail's line up to the current step.
+   *
+   * :param next: The result of RtiRules.nextStep.
+   */
+  renderRail(next) {
+    const d = this.draft;
+    let current = DeskPage.RAIL_AT[next.key];
+    if (current === undefined) {
+      // No received date yet: the case is at the complaint, the application, or ready to file.
+      const started = Boolean(d.complaint.text.trim()) || d.application.questions.some((text) => text.trim());
+      const ready = this.checkExport({document: "application", expectedVersion: this.version}).ok;
+      current = ready ? 2 : (started ? 1 : 0);
+    }
+    DeskPage.RAIL.forEach((id, index) => {
+      const link = this.el[id];
+      link.dataset.state = index < current ? "done" : (index === current ? "now" : "todo");
+      if (index === current) {
+        link.setAttribute("aria-current", "step");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+    this.el["rail-fill"].style.transform = `scaleX(${current / (DeskPage.RAIL.length - 1)})`;
+  }
+
+  /**
+   * Write a short text and, when it replaces a different one, restart the element's
+   * "tick" animation, so a count that changed is seen to change.
+   *
+   * :param element: The element.
+   * :param text: The new text.
+   */
+  tick(element, text) {
+    const old = element.textContent;
+    if (old === text) {
+      return;
+    }
+    element.textContent = text;
+    if (old) {
+      element.dataset.tick = element.dataset.tick === "a" ? "b" : "a";
+    }
+  }
+
+  /**
+   * Read the form's fields before an operation's result is written into them.
+   *
+   * :return: Each field's value and the questions, or null when changes are not marked,
+   *   as while the page loads.
+   */
+  inkSnapshot() {
+    if (!this.inkReady) {
+      return null;
+    }
+    const values = {};
+    for (const id of DeskPage.INK_FIELDS) {
+      values[id] = this.el[id].value;
+    }
+    for (const id of DeskPage.INK_CHOICES) {
+      values[id] = Boolean(this.el[id].checked);
+    }
+    return {values: values, questions: this.questionRows.map((row) => row.input.value)};
+  }
+
+  /**
+   * Mark the fields an operation just changed, so the visitor sees what was written.
+   * A field that was emptied is not marked.
+   *
+   * :param before: The result of inkSnapshot, taken before the fields were written.
+   */
+  inkChanged(before) {
+    if (!before) {
+      return;
+    }
+    const changed = [];
+    for (const id of DeskPage.INK_FIELDS) {
+      if (this.el[id].value && this.el[id].value !== before.values[id]) {
+        changed.push(this.el[id]);
+      }
+    }
+    for (const id of DeskPage.INK_CHOICES) {
+      if (this.el[id].checked && !before.values[id]) {
+        changed.push(this.el[id].parentElement || this.el[id]);
+      }
+    }
+    this.questionRows.forEach((row, index) => {
+      if (row.input.value && row.input.value !== before.questions[index]) {
+        changed.push(row.input);
+      }
+    });
+    this.ink(changed);
+  }
+
+  /**
+   * Lay a short-lived mark over each given element. The marks sit in their own layer
+   * above the page, so the form's layout never moves.
+   *
+   * :param nodes: The elements to mark.
+   */
+  ink(nodes) {
+    const view = this.doc.defaultView;
+    if (!nodes.length || !view || typeof view.requestAnimationFrame !== "function") {
+      return;
+    }
+    view.requestAnimationFrame(() => {
+      const layer = this.doc.createElement("div");
+      layer.className = "ink-layer";
+      layer.setAttribute("aria-hidden", "true");
+      for (const node of nodes) {
+        const box = node.getBoundingClientRect();
+        if (!box.width || !box.height) {
+          continue;
+        }
+        const mark = this.doc.createElement("span");
+        mark.className = "ink-mark";
+        mark.style.left = `${box.left + view.scrollX}px`;
+        mark.style.top = `${box.top + view.scrollY}px`;
+        mark.style.width = `${box.width}px`;
+        mark.style.height = `${box.height}px`;
+        layer.append(mark);
+      }
+      this.doc.body.append(layer);
+      view.setTimeout(() => layer.remove(), DeskPage.INK_MS);
+    });
+  }
+
+  /**
+   * Draw one row per question, each with its text box, a remove button, its hints and
+   * a count of them.
    */
   renderQuestions() {
     const list = this.el["questions-list"];
@@ -1143,9 +1349,12 @@ export class DeskPage {
       remove.addEventListener("click", () => this.removeQuestion(index));
       const hints = this.doc.createElement("ul");
       hints.className = "hints";
-      row.append(label, input, remove, hints);
+      const state = this.doc.createElement("span");
+      state.className = "question-state";
+      state.hidden = true;
+      row.append(label, input, remove, hints, state);
       list.append(row);
-      this.questionRows.push({input: input, hints: hints});
+      this.questionRows.push({input: input, hints: hints, state: state});
     });
     this.renderHints();
   }
@@ -1182,14 +1391,26 @@ export class DeskPage {
       if (!row) {
         return;
       }
-      row.hints.replaceChildren();
-      if (!text.trim()) {
+      const hints = text.trim() ? RtiRules.checkQuestion(text).hints : [];
+      row.state.hidden = !text.trim();
+      row.state.dataset.clear = String(hints.length === 0);
+      this.tick(row.state, hints.length ? `${hints.length} hint${hints.length === 1 ? "" : "s"}` : "No hints");
+      // Keep the hints already shown, so typing does not replay their entrance.
+      const shown = Array.from(row.hints.children, (item) => item.dataset.code);
+      if (shown.join() === hints.map((hint) => hint.code).join()) {
         return;
       }
-      for (const hint of RtiRules.checkQuestion(text).hints) {
+      row.hints.replaceChildren();
+      let entering = 0;
+      for (const hint of hints) {
         const item = this.doc.createElement("li");
         item.textContent = hint.message;
         item.dataset.code = hint.code;
+        if (!shown.includes(hint.code)) {
+          item.dataset.enter = "true";
+          item.style.animationDelay = `${entering * 70}ms`;
+          entering += 1;
+        }
         row.hints.append(item);
       }
     });
@@ -1204,53 +1425,155 @@ export class DeskPage {
     const e = this.el;
     e["check-words"].textContent = `${c.words} of ${c.wordLimit} words`;
     e["check-words"].dataset.over = String(c.words > c.wordLimit);
+    e["meter-words"].style.transform = `scaleX(${Math.min(1, c.words / c.wordLimit)})`;
+    e["meter-words"].dataset.over = e["check-words"].dataset.over;
     let chars = `${c.portalCharacters} of ${c.portalCharLimit} characters`;
     if (c.portalBadCharacters.length) {
       chars += `. RTI Online's box will not take: ${c.portalBadCharacters.join(" ")}. Remove them, or upload the application as a PDF under "Supporting document".`;
     }
     e["check-chars"].textContent = chars;
     e["check-chars"].dataset.over = String(c.portalCharacters > c.portalCharLimit || c.portalBadCharacters.length > 0);
+    e["meter-chars"].style.transform = `scaleX(${Math.min(1, c.portalCharacters / c.portalCharLimit)})`;
+    e["meter-chars"].dataset.over = e["check-chars"].dataset.over;
     e["check-fee"].textContent = c.fee;
     e["check-where"].textContent = c.whereToFile;
     let hints = 0;
     for (const question of c.questions) {
       hints += question.hints.length;
     }
-    e["check-hints"].textContent = c.questions.length
+    e["check-hints"].dataset.over = String(hints > 0);
+    this.tick(e["check-hints"], c.questions.length
       ? `${hints} hint${hints === 1 ? "" : "s"} on ${c.questions.length} question${c.questions.length === 1 ? "" : "s"}`
-      : "No questions yet";
+      : "No questions yet");
     e["preview-text"].textContent = RtiRules.buildApplication(this.draft.application, state.today.date).text;
   }
 
   /**
-   * Show the deadlines.
+   * Show the deadlines: a chart of the time windows with today marked on it, and the
+   * list of dates under it.
    */
   renderTimeline() {
     const list = this.el["timeline-list"];
     list.replaceChildren();
     const dates = this.dates();
+    this.renderWindows(dates);
     if (!dates.ok) {
       this.el["timeline-message"].textContent = dates.reason;
       return;
     }
     this.el["timeline-message"].textContent = `Today is ${dates.todayLabel}.`;
+    let next = null;
     for (const step of dates.steps) {
       const item = this.doc.createElement("li");
       item.dataset.key = step.key;
       item.dataset.when = step.daysFromToday < 0 ? "past" : (step.daysFromToday === 0 ? "today" : "future");
+      item.dataset.kind = /_due$|_last_day$|_opens$/.test(step.key) ? "deadline" : "event";
+      if (next === null && step.daysFromToday >= 0) {
+        next = item;
+        item.dataset.next = "true";
+      }
       const when = this.doc.createElement("strong");
       when.textContent = step.dateLabel;
       const what = this.doc.createElement("span");
-      let relative = "today";
-      if (step.daysFromToday > 0) {
-        relative = `in ${step.daysFromToday} day${step.daysFromToday === 1 ? "" : "s"}`;
-      } else if (step.daysFromToday < 0) {
-        relative = `${-step.daysFromToday} day${step.daysFromToday === -1 ? "" : "s"} ago`;
-      }
-      what.textContent = `${step.label} (${relative}). Section ${step.section}.${step.note ? ` ${step.note}` : ""}`;
-      item.append(when, what);
+      what.className = "timeline-what";
+      what.textContent = step.label;
+      const note = this.doc.createElement("span");
+      note.className = "timeline-note";
+      note.textContent = `Section ${step.section}.${step.note ? ` ${step.note}` : ""}`;
+      const relative = this.doc.createElement("span");
+      relative.className = "timeline-days";
+      relative.textContent = DeskPage.relativeDays(step.daysFromToday);
+      item.append(when, what, note, relative);
       list.append(item);
     }
+    list.dataset.allPast = String(next === null);
+  }
+
+  /**
+   * Say how far a date is from today.
+   *
+   * :param days: The date minus today, in days.
+   * :return: Such as "in 20 days", "today" or "10 days ago".
+   */
+  static relativeDays(days) {
+    if (days > 0) {
+      return `in ${days} day${days === 1 ? "" : "s"}`;
+    }
+    if (days < 0) {
+      return `${-days} day${days === -1 ? "" : "s"} ago`;
+    }
+    return "today";
+  }
+
+  /**
+   * Draw the deadlines chart: one bar per time window the Act gives, placed on one time
+   * axis from the first date to the last, with a line at today. The list under the chart
+   * carries the same dates as text.
+   *
+   * :param dates: The result of dates().
+   */
+  renderWindows(dates) {
+    const e = this.el;
+    e["timeline-chart"].hidden = !dates.ok;
+    e["timeline-bands"].replaceChildren();
+    if (!dates.ok) {
+      return;
+    }
+    const at = {};
+    let first = 0;
+    let last = 0;
+    for (const step of dates.steps) {
+      at[step.key] = step;
+      first = Math.min(first, step.daysFromToday);
+      last = Math.max(last, step.daysFromToday);
+    }
+    const span = (last - first) || 1;
+    const place = (days) => ((days - first) / span) * 100;
+    for (const range of DeskPage.WINDOWS) {
+      const end = at[range.end];
+      const start = at[range.from.find((key) => at[key])];
+      if (!end || !start || end.daysFromToday < start.daysFromToday) {
+        continue;
+      }
+      const row = this.doc.createElement("div");
+      row.className = "tl-row";
+      const state = end.daysFromToday < 0 ? "closed" : (start.daysFromToday > 0 ? "ahead" : "open");
+      row.dataset.state = state;
+      const left = place(start.daysFromToday);
+      const width = Math.max(place(end.daysFromToday) - left, 0.8);
+      const name = this.doc.createElement("span");
+      name.className = "tl-name";
+      let status = `closed ${DeskPage.relativeDays(end.daysFromToday)}`;
+      if (state === "open") {
+        status = end.daysFromToday === 0 ? "last day today" : `${end.daysFromToday} day${end.daysFromToday === 1 ? "" : "s"} left`;
+      } else if (state === "ahead") {
+        status = `opens ${DeskPage.relativeDays(start.daysFromToday)}`;
+      }
+      name.textContent = `${range.name}: ${status}`;
+      const bar = this.doc.createElement("span");
+      bar.className = "tl-bar";
+      bar.style.left = `${left}%`;
+      bar.style.width = `${width}%`;
+      bar.title = `${range.name}: ${start.dateLabel} to ${end.dateLabel}`;
+      if (state === "open") {
+        const gone = this.doc.createElement("span");
+        gone.className = "tl-gone";
+        const length = end.daysFromToday - start.daysFromToday;
+        gone.style.transform = `scaleX(${length ? -start.daysFromToday / length : 1})`;
+        bar.append(gone);
+      }
+      row.append(name, bar);
+      e["timeline-bands"].append(row);
+    }
+    const today = Math.min(place(0), 99.7);
+    e["timeline-today"].style.transform = `translateX(${today}%)`;
+    e["timeline-today"].dataset.side = today > 60 ? "end" : "start";
+    e["timeline-past"].style.transform = `scaleX(${today / 100})`;
+    e["timeline-today-label"].textContent = `Today, ${dates.todayLabel.replace(/ \d{4}$/, "")}`;
+    e["timeline-start"].textContent = dates.steps.reduce((a, b) => (b.daysFromToday < a.daysFromToday ? b : a)).dateLabel;
+    e["timeline-end"].textContent = last > 0
+      ? dates.steps.reduce((a, b) => (b.daysFromToday > a.daysFromToday ? b : a)).dateLabel
+      : dates.todayLabel;
   }
 
   /**
@@ -1277,3 +1600,5 @@ export class DeskPage {
 
 DeskPage.page = new DeskPage(document);
 DeskPage.page.restoreCase();
+// From here on, fields an operation writes are marked on the page. Loading is not.
+DeskPage.page.inkReady = typeof window !== "undefined";

@@ -18,37 +18,54 @@
         <span class="brand-mark" aria-hidden="true">§6</span>
         <span class="brand-name">Section Six</span>
       </a>
-      <nav class="steps-nav" aria-label="Steps">
-        <a href="#complaint">1. Complaint</a>
-        <a href="#application">2. Application</a>
-        <a href="#dates">3. Dates</a>
-        <a href="#appeal">4. Appeal</a>
+      <nav class="steps-nav" aria-label="On this page">
         <a href="#act">The Act</a>
+        <a href="#other-routes">Other routes</a>
+        <a href="conformance.html">For other agents</a>
         <a href="#assistant" class="nav-assistant">Assistant</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap layout">
+  <main class="wrap">
+   <div class="file layout">
     <div class="desk">
       <section class="intro" aria-labelledby="intro-heading">
         <p class="eyebrow">Right to Information Act, 2005</p>
         <h1 id="intro-heading">Turn a complaint into an RTI application that asks for records.</h1>
-        <p class="lede">Any citizen of India can ask a public authority for the information it holds. Applications often come back empty when they ask the officer to explain, leave out a time period, or miss the appeal window. This desk helps you ask for records, shows the dates the Act sets, and drafts a first appeal if no answer comes.</p>
+        <p class="lede">Any citizen of India can ask a public authority for the information it holds. Applications often come back empty when they ask the officer to explain, leave out a time period, or miss the appeal window. This desk helps you ask for records, shows the dates the Act sets, reads the reply, and drafts the appeals if no proper answer comes.</p>
         <p class="notice"><strong>Not legal advice.</strong> This site drafts documents. You file them yourself on rtionline.gov.in (central authorities), your State's portal, or by post. Nothing you type here is sent to any government office. The form, checks, dates and the Act's text work without an AI key.</p>
       </section>
 
-      <section id="case" class="card case" aria-labelledby="case-heading">
-        <h2 id="case-heading">Your case</h2>
-        <p id="next-step" class="next-step" role="status"></p>
-        <div class="actions">
+      <section id="case" class="docket" aria-labelledby="case-heading">
+        <div class="docket-main">
+          <h2 id="case-heading">Your case: what is due now</h2>
+          <p id="next-step" class="next-step" role="status"></p>
+        </div>
+        <p id="next-count" class="docket-count" hidden>
+          <span id="next-days" class="docket-days"></span>
+          <span id="next-days-label" class="docket-days-label"></span>
+          <span id="next-due" class="docket-due"></span>
+        </p>
+        <div class="docket-foot">
           <label class="choice"><input id="keep-case" type="checkbox"> Keep this case in this browser, so the deadlines are here when I come back</label>
           <button id="forget-case" type="button" class="link-button">Forget this case and clear the page</button>
+          <p class="help">Kept only in this browser's storage on this device. Nothing is uploaded. Do not tick this on a shared computer.</p>
         </div>
-        <p class="help">Kept only in this browser's storage on this device. Nothing is uploaded. Do not tick this on a shared computer.</p>
       </section>
 
-      <section id="complaint" class="card" aria-labelledby="complaint-heading">
+      <nav id="case-rail" class="rail" aria-label="Steps of the case">
+        <span class="rail-track" aria-hidden="true"><span id="rail-fill" class="rail-fill"></span></span>
+        <ol>
+          <li><a id="rail-complaint" href="#complaint" data-state="now"><span class="rail-no">1</span><span class="rail-name">Complaint</span></a></li>
+          <li><a id="rail-application" href="#application" data-state="todo"><span class="rail-no">2</span><span class="rail-name">Application</span></a></li>
+          <li><a id="rail-dates" href="#dates" data-state="todo"><span class="rail-no">3</span><span class="rail-name">Reply clock</span></a></li>
+          <li><a id="rail-appeal" href="#appeal" data-state="todo"><span class="rail-no">4</span><span class="rail-name">First appeal</span></a></li>
+          <li><a id="rail-second" href="#second-appeal" data-state="todo"><span class="rail-no">5</span><span class="rail-name">Second appeal</span></a></li>
+        </ol>
+      </nav>
+
+      <section id="complaint" class="folio" aria-labelledby="complaint-heading">
         <h2 id="complaint-heading"><span class="step-no">1</span> What went wrong?</h2>
         <p class="help">Describe the problem in your own words. It stays on this page. The application itself needs no reasons (Section 6(2)).</p>
         <label for="complaint-text">Your complaint <span id="sample-label" class="tag" hidden>Sample complaint</span></label>
@@ -59,9 +76,10 @@
         </div>
       </section>
 
-      <section id="application" class="card paper" aria-labelledby="application-heading">
+      <section id="application" class="folio" aria-labelledby="application-heading">
         <h2 id="application-heading"><span class="step-no">2</span> The application</h2>
-        <form id="application-form" novalidate>
+        <form id="application-form" class="form-sheet" novalidate>
+          <div class="form-head">
           <fieldset>
             <legend>To</legend>
             <div class="radio-row" role="radiogroup" aria-label="Kind of public authority">
@@ -91,6 +109,7 @@
               </div>
             </div>
           </fieldset>
+          </div>
 
           <fieldset>
             <legend>Information sought</legend>
@@ -117,26 +136,41 @@
         </form>
       </section>
 
-      <section id="checks" class="card" aria-labelledby="checks-heading">
-        <h2 id="checks-heading">Checks</h2>
-        <dl class="checks">
-          <dt>Length (rule 3 of the central RTI Rules, 2012)</dt>
-          <dd id="check-words"></dd>
-          <dt>RTI Online's request box</dt>
-          <dd id="check-chars"></dd>
-          <dt>Fee</dt>
-          <dd id="check-fee"></dd>
-          <dt>Where to file</dt>
-          <dd id="check-where"></dd>
-          <dt>Question hints</dt>
-          <dd id="check-hints"></dd>
+      <section id="checks" class="folio folio-plain" aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Checked against the Act and the Rules</h2>
+        <dl class="ledger">
+          <div class="ledger-item">
+            <dt>Length <span class="optional">rule 3, central RTI Rules, 2012</span></dt>
+            <dd id="check-words"></dd>
+            <span class="meter" aria-hidden="true"><span id="meter-words"></span></span>
+          </div>
+          <div class="ledger-item">
+            <dt>RTI Online's request box</dt>
+            <dd id="check-chars"></dd>
+            <span class="meter" aria-hidden="true"><span id="meter-chars"></span></span>
+          </div>
+          <div class="ledger-item">
+            <dt>Question hints</dt>
+            <dd id="check-hints"></dd>
+          </div>
+          <div class="ledger-item ledger-wide">
+            <dt>Fee</dt>
+            <dd id="check-fee"></dd>
+          </div>
+          <div class="ledger-item ledger-wide">
+            <dt>Where to file</dt>
+            <dd id="check-where"></dd>
+          </div>
         </dl>
         <p class="help">Hints are simple word checks that point to a provision. They are not legal rulings.</p>
       </section>
 
-      <section id="preview" class="card" aria-labelledby="preview-heading">
+      <section id="preview" class="folio folio-plain" aria-labelledby="preview-heading">
         <h2 id="preview-heading">Your application</h2>
-        <pre id="preview-text" class="document" tabindex="0" aria-label="Application preview"></pre>
+        <div class="tray">
+          <p class="tray-label">Draft to file yourself <span>Section 6(1)</span></p>
+          <pre id="preview-text" class="document" tabindex="0" aria-label="Application preview"></pre>
+        </div>
         <div class="row">
           <button id="download-application" type="button">Download as a text file</button>
           <button id="print-application" type="button" class="secondary">Print</button>
@@ -144,7 +178,7 @@
         <p id="export-status" class="status" role="status"></p>
       </section>
 
-      <section id="dates" class="card" aria-labelledby="dates-heading">
+      <section id="dates" class="folio" aria-labelledby="dates-heading">
         <h2 id="dates-heading"><span class="step-no">3</span> Dates the Act gives you</h2>
         <div class="two">
           <div>
@@ -158,6 +192,14 @@
         </div>
         <label class="choice"><input id="via-apio" type="checkbox"> I gave it to an Assistant PIO (adds 5 days, Section 5(2))</label>
         <p id="timeline-message" class="status" role="status"></p>
+        <div id="timeline-chart" class="tl-chart" aria-hidden="true" hidden>
+          <div class="tl-plot">
+            <div id="timeline-bands" class="tl-bands"></div>
+            <span id="timeline-past" class="tl-past"></span>
+            <div id="timeline-today" class="tl-today"><span id="timeline-today-label" class="tl-today-label">Today</span></div>
+          </div>
+          <p class="tl-ends"><span id="timeline-start"></span><span id="timeline-end"></span></p>
+        </div>
         <ol id="timeline-list" class="timeline"></ol>
         <div class="actions">
           <button id="download-calendar" type="button" class="secondary">Add these dates to my calendar (.ics)</button>
@@ -165,7 +207,7 @@
         <p id="calendar-status" class="status" role="status"></p>
       </section>
 
-      <section id="appeal" class="card" aria-labelledby="appeal-heading">
+      <section id="appeal" class="folio" aria-labelledby="appeal-heading">
         <h2 id="appeal-heading"><span class="step-no">4</span> If no proper answer comes</h2>
         <p class="help">A first appeal goes to an officer senior to the PIO in the same public authority, within 30 days (Section 19(1)). RTI Online says no fee is charged for a first appeal to a central authority.</p>
         <fieldset>
@@ -197,26 +239,32 @@
             </div>
           </div>
         </fieldset>
-        <pre id="appeal-preview" class="document" tabindex="0" aria-label="First appeal preview"></pre>
+        <div class="tray">
+          <p class="tray-label">First appeal <span>Section 19(1)</span></p>
+          <pre id="appeal-preview" class="document" tabindex="0" aria-label="First appeal preview"></pre>
+        </div>
         <div class="row">
           <button id="download-appeal" type="button">Download the appeal</button>
         </div>
         <p id="appeal-status" class="status" role="status"></p>
       </section>
 
-      <section id="second-appeal" class="card" aria-labelledby="second-heading">
+      <section id="second-appeal" class="folio" aria-labelledby="second-heading">
         <h2 id="second-heading"><span class="step-no">5</span> If the first appeal fails</h2>
         <p class="help">A second appeal goes to the Information Commission within 90 days of the first appeal's decision, or of the date it should have come (Section 19(3)). Enter the first appeal's dates in step 4.</p>
         <label for="second-grounds">Grounds of the second appeal</label>
         <textarea id="second-grounds" rows="5" maxlength="4000"></textarea>
-        <pre id="second-preview" class="document" tabindex="0" aria-label="Second appeal preview"></pre>
+        <div class="tray">
+          <p class="tray-label">Second appeal <span>Section 19(3)</span></p>
+          <pre id="second-preview" class="document" tabindex="0" aria-label="Second appeal preview"></pre>
+        </div>
         <div class="actions">
           <button id="download-second" type="button">Download the second appeal</button>
         </div>
         <p id="second-status" class="status" role="status"></p>
       </section>
 
-      <section id="act" class="card" aria-labelledby="act-heading">
+      <section id="act" class="folio folio-plain" aria-labelledby="act-heading">
         <h2 id="act-heading">The Act, in its own words</h2>
         <p class="help">Word-for-word text of the provisions this site uses, with the source of each. The assistant quotes from the same text.</p>
         <label for="section-select">Provision</label>
@@ -228,7 +276,7 @@
         <p class="help">The same text as open data: <a href="data/rti-act-sections.json">data/rti-act-sections.json</a>.</p>
       </section>
 
-      <section id="other-routes" class="card" aria-labelledby="routes-heading">
+      <section id="other-routes" class="folio folio-plain" aria-labelledby="routes-heading">
         <h2 id="routes-heading">When RTI is the wrong tool</h2>
         <p>RTI gets you records from public authorities. A complaint about a bank, an electricity company or a landlord usually has its own route. <a id="plainly-link" href="https://sainath998.github.io/plainly-agent/" rel="noopener">Plainly</a>, an independent agentic website, explains such letters and the complaint routes it knows. If you allow it on a consent card, this site's assistant can ask Plainly's agents for you. They run in your browser, on your AI key.</p>
       </section>
@@ -250,6 +298,7 @@
         </div>
       </section>
     </aside>
+   </div>
   </main>
 
   <footer class="footer">

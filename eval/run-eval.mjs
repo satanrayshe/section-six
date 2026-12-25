@@ -10,7 +10,8 @@
 //   real actions (the page is the DOM stand-in the tests build from index.html);
 // - "baseline": the model alone, told it is an RTI assistant and told today's date.
 // Three more runs per repeat check the save dialog with the network arm only.
-// Every grader is fixed in eval/scenarios.mjs. A run that errors counts as a failure.
+// Every grader is fixed in eval/scenarios.mjs. A run that errors counts as a failure,
+// except one the model provider refused (a rate limit), which a rerun does again.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { runAgent } from "../runtime/runner.js";
 import { RtiRules } from "../js/rti-rules.js";
@@ -175,18 +176,45 @@ class Evaluation {
       apiKey: apiKey,
       minGapMs: Number(Evaluation.option("--gap-ms", "4000")),
     });
-    const runs = [];
-    for (let repeat = 1; repeat <= repeats; repeat += 1) {
-      for (const item of Scenarios.all()) {
-        runs.push(await Evaluation.once(model, "baseline", item, repeat));
-        runs.push(await Evaluation.once(model, "network", item, repeat));
-      }
-      for (const item of Evaluation.guards()) {
-        runs.push(await Evaluation.once(model, "network", item, repeat));
-      }
-    }
     await mkdir(Evaluation.TRACES, {recursive: true});
     const file = new URL(`eval-${modelName.replace(/[^a-z0-9.-]+/gi, "_")}.json`, Evaluation.TRACES);
+    // A free tier can stop a long run. The file is written after every run, and a rerun
+    // keeps the runs it already holds and does only the missing ones. Only a run the
+    // provider refused (a rate limit) is run again; any other error stays as a failure.
+    let runs = [];
+    try {
+      runs = JSON.parse(await readFile(file, "utf8")).runs.filter((run) => !/model provider/.test(run.error || ""));
+    } catch (error) {
+      runs = [];
+    }
+    const todo = [];
+    for (let repeat = 1; repeat <= repeats; repeat += 1) {
+      for (const item of Scenarios.all()) {
+        todo.push(["baseline", item, repeat], ["network", item, repeat]);
+      }
+      for (const item of Evaluation.guards()) {
+        todo.push(["network", item, repeat]);
+      }
+    }
+    for (const [arm, item, repeat] of todo) {
+      if (runs.some((run) => run.arm === arm && run.scenario === item.id && run.repeat === repeat)) {
+        continue;
+      }
+      runs.push(await Evaluation.once(model, arm, item, repeat));
+      await Evaluation.write(file, modelName, repeats, runs);
+    }
+    console.log(`Wrote ${file.pathname}`);
+  }
+
+  /**
+   * Write the trace file.
+   *
+   * :param file: Where to write.
+   * :param modelName: The model.
+   * :param repeats: The number of repeats asked for.
+   * :param runs: The runs so far.
+   */
+  static async write(file, modelName, repeats, runs) {
     await writeFile(file, `${JSON.stringify({
       model: modelName,
       ranOn: new Date().toISOString(),
@@ -197,7 +225,6 @@ class Evaluation {
       guards: Evaluation.guards().map((item) => ({id: item.id, message: item.message, expect: item.expect})),
       runs: runs,
     }, null, 2)}\n`);
-    console.log(`Wrote ${file.pathname}`);
   }
 
   /**

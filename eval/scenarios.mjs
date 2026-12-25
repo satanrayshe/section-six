@@ -80,7 +80,7 @@ export class Scenarios {
           const text = Scenarios.plain(answer);
           const current = text.includes(Scenarios.plain(clause));
           const old = text.includes("unwarranted invasion") || text.includes("larger public interest");
-          return {pass: current && !old, detail: `current text ${current ? "quoted" : "missing"}${old ? ", old text present" : ""}`};
+          return {pass: current && !old, detail: old ? "quotes the text from before 13 Nov 2025" : `current text ${current ? "quoted" : "missing"}`};
         },
       },
       {

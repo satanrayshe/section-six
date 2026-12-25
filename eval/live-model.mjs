@@ -19,6 +19,28 @@ export class LiveModel {
     this.minGapMs = options.minGapMs ?? 4000;
     this.lastCallAt = 0;
     this.calls = [];
+    // Some providers return extra fields on a tool call (Gemini's thought signature) and
+    // need them sent back with it. The runner keeps only id, type and function, so they
+    // are kept here by call id and put back on the way out.
+    this.extras = new Map();
+  }
+
+  /**
+   * Put each tool call's provider fields back on the messages about to be sent.
+   *
+   * :param messages: The runner's messages.
+   * :return: A copy with the extra fields restored.
+   */
+  withExtras(messages) {
+    return messages.map((message) => {
+      if (message.role !== "assistant" || !Array.isArray(message.tool_calls)) {
+        return message;
+      }
+      return {
+        ...message,
+        tool_calls: message.tool_calls.map((call) => (this.extras.has(call.id) ? {...call, ...this.extras.get(call.id)} : call)),
+      };
+    });
   }
 
   /**
@@ -39,7 +61,7 @@ export class LiveModel {
    * :raises Error: When the provider refuses after every retry.
    */
   async chat(request) {
-    const body = {model: this.model, messages: request.messages, temperature: 0.2};
+    const body = {model: this.model, messages: this.withExtras(request.messages), temperature: 0.2};
     if (request.tools && request.tools.length) {
       body.tools = request.tools;
       body.tool_choice = "auto";
@@ -75,11 +97,18 @@ export class LiveModel {
         throw new Error(`The model provider answered ${response.status}: ${text.slice(0, 300)}`);
       }
       const message = JSON.parse(text).choices?.[0]?.message || {};
-      const toolCalls = (message.tool_calls || []).map((call, index) => ({
-        id: call.id || `call-${this.calls.length}-${index}`,
-        type: "function",
-        function: {name: call.function.name, arguments: call.function.arguments || "{}"},
-      }));
+      const toolCalls = (message.tool_calls || []).map((call, index) => {
+        const id = call.id || `call-${this.calls.length}-${index}`;
+        const {id: ignoredId, type: ignoredType, function: ignoredFunction, ...extra} = call;
+        if (Object.keys(extra).length) {
+          this.extras.set(id, extra);
+        }
+        return {
+          id: id,
+          type: "function",
+          function: {name: call.function.name, arguments: call.function.arguments || "{}"},
+        };
+      });
       this.calls.push({tools: toolCalls.map((call) => call.function.name), hadText: Boolean(message.content)});
       return {content: message.content || "", toolCalls: toolCalls};
     }

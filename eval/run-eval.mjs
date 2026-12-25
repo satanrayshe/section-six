@@ -143,9 +143,15 @@ class Evaluation {
     const started = Date.now();
     const record = {scenario: item.id, arm: arm, repeat: repeat, pass: false, detail: "", answer: "", error: null};
     try {
+      const throttledBefore = model.throttled;
       record.answer = arm === "network"
         ? await Evaluation.network(model, item.message, item.confirm || Harness.approve)
         : await Evaluation.baseline(model, item.message);
+      // The runtime gives each run a time budget. Rate-limit waits can use it up, which
+      // says nothing about the network, so such a run counts as refused by the provider.
+      if (model.throttled > throttledBefore && /did not finish within/i.test(record.answer)) {
+        throw new Error("The model provider kept refusing (the run ran out of time while waiting on rate limits).");
+      }
       const graded = item.grade(record.answer);
       record.pass = graded.pass;
       record.detail = graded.detail;
@@ -183,7 +189,7 @@ class Evaluation {
     // provider refused (a rate limit) is run again; any other error stays as a failure.
     let runs = [];
     try {
-      runs = JSON.parse(await readFile(file, "utf8")).runs.filter((run) => !/model provider/.test(run.error || ""));
+      runs = JSON.parse(await readFile(file, "utf8")).runs.filter((run) => !/kept refusing/.test(run.error || ""));
     } catch (error) {
       runs = [];
     }

@@ -23,6 +23,8 @@ export class LiveModel {
     // need them sent back with it. The runner keeps only id, type and function, so they
     // are kept here by call id and put back on the way out.
     this.extras = new Map();
+    // How many times the provider answered 429 or 5xx and the call waited.
+    this.throttled = 0;
   }
 
   /**
@@ -87,6 +89,7 @@ export class LiveModel {
       }
       if (response.status === 429 || response.status >= 500) {
         lastError = `HTTP ${response.status}`;
+        this.throttled += 1;
         await response.text();
         // Free tiers count per minute: wait out the window, a little longer each time.
         await LiveModel.sleep(Math.min(65000, 20000 + 15000 * attempt));

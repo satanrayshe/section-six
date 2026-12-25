@@ -27,10 +27,20 @@ const TYPES = {
  * :param response: The response to write.
  */
 async function serve(request, response) {
-  const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-  let file = path.join(ROOT, pathname);
-  // Refuse anything that resolves outside this folder.
-  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
+  let file = "";
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    file = path.join(ROOT, pathname);
+  } catch (error) {
+    response.writeHead(400).end("Bad request");
+    return;
+  }
+  // Refuse anything that resolves outside this folder, and dot folders such as .git.
+  // Every answer is readable from any origin, so only the site's own files are served.
+  // .well-known holds the site's public agent files.
+  const parts = path.relative(ROOT, file).split(path.sep);
+  const hidden = parts.some((part) => part.startsWith(".") && part !== ".well-known");
+  if ((file !== ROOT && !file.startsWith(ROOT + path.sep)) || hidden) {
     response.writeHead(403).end("Forbidden");
     return;
   }

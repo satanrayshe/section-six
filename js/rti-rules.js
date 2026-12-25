@@ -543,9 +543,12 @@ export class RtiRules {
       return {ok: false, reason: "Paste the text of the reply first.", field: "replyText"};
     }
     let replyDue = null;
-    let daysLate = 0;
+    // Lateness is checked only with both dates. Without them daysLate is null, so
+    // nobody reads "0 days late" into a reply whose dates were never compared.
+    const lateChecked = Boolean(args.receivedOn && args.replyReceivedOn);
+    let daysLate = lateChecked ? 0 : null;
     let daysToReply = null;
-    if (args.receivedOn && args.replyReceivedOn) {
+    if (lateChecked) {
       const dates = RtiRules.computeDates({
         receivedOn: args.receivedOn,
         replyReceivedOn: args.replyReceivedOn,
@@ -566,7 +569,10 @@ export class RtiRules {
         message: `The reply came ${daysLate} day${daysLate === 1 ? "" : "s"} after the time limit (${RtiRules.label(replyDue)}). Section 7(6) says the information is then provided free of charge.`,
         section: "7(6)",
       });
-      if (/\b(fee|fees|charge|charges|deposit|payment)\b/i.test(text)) {
+      // A demand for money: "deposit Rs 240", "pay the fee", "further fee of". Words
+      // that waive it, such as "free of charge" or "no fee", are taken out first.
+      const demand = text.replace(/\b(free of (charge|cost)|no (further |additional )?(fee|fees|charge|charges|payment)|without (any )?(fee|fees|charge|charges|payment))\b/gi, " ");
+      if (/\b(deposit|pay|remit|fee|fees|charges?|payment)\b/i.test(demand)) {
         findings.push({
           code: "fee_after_time_limit",
           message: "The reply asks for money, but it came after the time limit. Ask in the appeal for the information free of charge.",
@@ -590,7 +596,7 @@ export class RtiRules {
     }
     const exemptionsCited = Array.from(cited).sort();
     const refused = exemptionsCited.length > 0
-      || /\b(reject(ed|s|ion)?|refus(ed|al|es)|den(ied|ial|y|ies)|cannot be (provided|given|supplied|furnished|disclosed))\b/i.test(text);
+      || /\b(reject\w*|refus\w*|den(y|ying|ied|ial|ies)|can\s?not be (provided|given|supplied|furnished|disclosed|shared))\b/i.test(text);
     if (exemptionsCited.length) {
       findings.push({
         code: "exemption_cited",
@@ -601,7 +607,10 @@ export class RtiRules {
     if (refused && !/\b(because|reasons?|since|as the|on the grounds?|in view of|due to)\b/i.test(text)) {
       findings.push({
         code: "no_reasons_given",
-        message: "The reply refuses but does not seem to give reasons. Section 7(8)(i) says a rejection must state them.",
+        // Naming a clause is not yet a reason: the reply should say how the clause applies.
+        message: exemptionsCited.length
+          ? "The reply names a clause but does not seem to say how it applies to these records. Section 7(8)(i) says a rejection must state its reasons."
+          : "The reply refuses but does not seem to give reasons. Section 7(8)(i) says a rejection must state them.",
         section: "7(8)",
       });
     }
@@ -612,7 +621,14 @@ export class RtiRules {
         section: "7(8)",
       });
     }
-    return {ok: true, replyDue: replyDue, daysLate: daysLate, exemptionsCited: exemptionsCited, findings: findings};
+    return {
+      ok: true,
+      replyDue: replyDue,
+      daysLate: daysLate,
+      lateChecked: lateChecked,
+      exemptionsCited: exemptionsCited,
+      findings: findings,
+    };
   }
 
   /**
@@ -638,6 +654,9 @@ export class RtiRules {
       viaApio: Boolean(draft.filing.viaApio),
       lifeOrLiberty: Boolean(draft.application.lifeOrLiberty),
     };
+    if (draft.reply.status === "received" && !draft.reply.receivedOn) {
+      return step("enter_reply_date", "Enter the date the reply reached you. The first appeal's 30 days run from that date.", null, "19(1)");
+    }
     const replied = draft.reply.status === "received" && draft.reply.receivedOn;
     if (replied) {
       input.replyReceivedOn = draft.reply.receivedOn;

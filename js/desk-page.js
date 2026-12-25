@@ -116,6 +116,7 @@ export class DeskPage {
     fix_dates: 2,
     await_reply: 2,
     check_reply: 3,
+    enter_reply_date: 3,
     file_first_appeal: 3,
     first_appeal_late: 3,
     await_appeal_decision: 3,
@@ -1398,6 +1399,12 @@ export class DeskPage {
       // Keep the hints already shown, so typing does not replay their entrance.
       const shown = Array.from(row.hints.children, (item) => item.dataset.code);
       if (shown.join() === hints.map((hint) => hint.code).join()) {
+        // The same hints: only their words can change, such as a word count.
+        hints.forEach((hint, index) => {
+          if (row.hints.children[index].textContent !== hint.message) {
+            row.hints.children[index].textContent = hint.message;
+          }
+        });
         return;
       }
       row.hints.replaceChildren();

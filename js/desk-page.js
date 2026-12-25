@@ -452,7 +452,10 @@ export class DeskPage {
     }
     const cleaned = [];
     for (let index = 0; index < list.length; index += 1) {
-      const text = options.fromPage ? String(list[index] ?? "") : String(list[index] ?? "").trim();
+      // The form numbers the questions itself, so a number an agent adds would show twice.
+      const text = options.fromPage
+        ? String(list[index] ?? "")
+        : String(list[index] ?? "").trim().replace(/^(?:Q(?:uestion)?\s*)?\d{1,2}[.):]\s+/i, "");
       if (text.length > DeskPage.LIMITS.question) {
         return {ok: false, reason: `Question ${index + 1} is longer than ${DeskPage.LIMITS.question} characters.`, field: "questions"};
       }

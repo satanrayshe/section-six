@@ -84,7 +84,7 @@ Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with 
 | Criterion | Where to look |
 | --- | --- |
 | Stage 1: conforming open agentic website | `traces/conformance-live-2026-12-25.txt`: the organisers' `conformance/check_site.mjs` against the live URL, `Result: PASS`, every file check and P1, P3, P5 and P6 of the page check. Two page checks are informational in that report: P2 (one request to a real model through Otari) was skipped because no Otari key was set, and P4 saw no dialog because the page refuses the checker's made-up arguments before it asks. The live-model traces below ran on Gemini and show the dialog on real arguments. The same script runs on Linux Chrome in `.github/workflows/ci.yml` on every push and daily against the live site in `live-check.yml` |
-| Technological implementation | 68 Node tests in `tests/` on the real runtime; `runtime/` is byte-identical to upstream (CI diffs it); each agent lists only its own tools (`section_six.hocon`); version-checked export (`DeskPage.checkExport`); stored cases re-validated field by field (`DeskPage.cleanDraft`) |
+| Technological implementation | 69 Node tests in `tests/` on the real runtime; `runtime/` is byte-identical to upstream (CI diffs it); each agent lists only its own tools (`section_six.hocon`); version-checked export (`DeskPage.checkExport`); stored cases re-validated field by field (`DeskPage.cleanDraft`) |
 | Design | One page that carries a case from complaint to second appeal: `index.html`, `styles.css`, the docket and rail in `js/desk-page.js` (`renderCase`, `renderRail`, `renderWindows`) |
 | Potential impact | The sourced problem above; the baseline table; shared tools: the callable network, the bridge reads, `data/rti-act-sections.json`, and `eval/`, a harness any agentified site can adapt to run its network against a real model in Node |
 | Quality of the idea | The law's own rules as grounded site actions that a civic, news or grievance site can call from its own agents |
@@ -96,7 +96,7 @@ Node 22 or newer. No install step, no dependencies.
 ```shell
 git clone https://github.com/satanrayshe/section-six.git
 cd section-six
-node --test "tests/*.test.mjs"     # 68 tests, about a second
+node --test "tests/*.test.mjs"     # 69 tests, about a second
 node scripts/serve.mjs             # http://127.0.0.1:8080/
 ```
 

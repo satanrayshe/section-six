@@ -73,3 +73,10 @@ test("a long question's hint follows the word count as the visitor types", () =>
   assert.notEqual(first, second);
   assert.match(second, /has 1\d\d words/);
 });
+
+test("a question an agent sends with its own number is stored without it", () => {
+  Harness.reset();
+  const page = DeskPage.page;
+  page.setQuestions({questions: ["1. Provide certified copies of the work order for 2025.", "2) Provide the inspection reports for 2025."]});
+  assert.deepEqual(page.draft.application.questions, ["Provide certified copies of the work order for 2025.", "Provide the inspection reports for 2025."]);
+});

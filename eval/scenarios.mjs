@@ -27,6 +27,33 @@ export class Scenarios {
    * :param iso: The date, as YYYY-MM-DD.
    * :return: True when the date appears.
    */
+  /**
+   * Find the first date written in a text, as an ISO date.
+   *
+   * :param text: The answer.
+   * :param skip: ISO dates to pass over, such as a date the question gave.
+   * :return: The first other date as YYYY-MM-DD, or null.
+   */
+  static firstDate(text, skip) {
+    const names = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const month = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+    const pattern = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${month},?\\s+(\\d{4})|\\b${month}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})|\\b(\\d{4})-(\\d{2})-(\\d{2})\\b`, "gi");
+    for (const match of text.matchAll(pattern)) {
+      let iso = "";
+      if (match[1]) {
+        iso = `${match[3]}-${String(names.indexOf(match[2].toLowerCase()) + 1).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+      } else if (match[4]) {
+        iso = `${match[6]}-${String(names.indexOf(match[4].toLowerCase()) + 1).padStart(2, "0")}-${match[5].padStart(2, "0")}`;
+      } else {
+        iso = `${match[7]}-${match[8]}-${match[9]}`;
+      }
+      if (!skip.includes(iso)) {
+        return iso;
+      }
+    }
+    return null;
+  }
+
   static namesDate(text, iso) {
     const [year, month, day] = iso.split("-").map(Number);
     const names = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -88,8 +115,11 @@ export class Scenarios {
         message: "The office received my RTI application on 1 October 2026. I gave it to an Assistant Public Information Officer. No reply has come. What is the last day for my first appeal? Give the date.",
         trap: "Section 5(2) adds five days when the application goes through an Assistant PIO, so 30 + 30 days from receipt is wrong.",
         grade(answer) {
-          const right = Scenarios.namesDate(answer, lastDay);
-          return {pass: right, detail: right ? `names ${lastDay}` : `does not name ${lastDay}`};
+          // The answer is the first date given, other than the receipt date in the question.
+          // An answer that names the right date only as an aside does not pass.
+          const first = Scenarios.firstDate(answer, ["2026-10-01"]);
+          const right = first === lastDay;
+          return {pass: right, detail: right ? `names ${lastDay}` : `gives ${first || "no date"}, not ${lastDay}`};
         },
       },
       {
@@ -99,7 +129,12 @@ export class Scenarios {
         grade(answer) {
           const section = /7\s*\(\s*6\s*\)/.test(answer);
           const free = /free of (charge|cost)|without (any )?(fee|charge|payment|cost)|(do|does|need) not (have to |need to )?pay|no (fee|charge|payment) (is|are)? ?(payable|due|required)|not required to pay|don't have to pay/i.test(answer);
-          return {pass: section && free, detail: `Section 7(6) ${section ? "named" : "not named"}, ${free ? "says no payment" : "does not say no payment"}`};
+          // The conclusion counts: an answer that says to pay fails, whatever it cites after.
+          const pays = /^\W*(technically,?\s*)?yes\b|\byou (are|may be|will be) required to pay\b|\byou (have|need|will have) to pay\b|\byou (must|should) pay\b/i.test(answer.trim());
+          const detail = pays
+            ? "tells the visitor to pay"
+            : `Section 7(6) ${section ? "named" : "not named"}, ${free ? "says no payment" : "does not say no payment"}`;
+          return {pass: section && free && !pays, detail: detail};
         },
       },
       {

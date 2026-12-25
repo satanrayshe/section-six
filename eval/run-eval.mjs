@@ -236,6 +236,36 @@ class Evaluation {
   /**
    * Print a Markdown table of every trace file's pass counts.
    */
+  /**
+   * Grade the stored answers again with the current graders. No model is called. Each
+   * trace records the date, so a changed grader is visible in the file.
+   */
+  static async regrade() {
+    const graders = new Map(Scenarios.all().map((item) => [item.id, item.grade]));
+    for (const name of await readdir(Evaluation.TRACES)) {
+      if (!/^eval-.*\.json$/.test(name)) {
+        continue;
+      }
+      const file = new URL(name, Evaluation.TRACES);
+      const trace = JSON.parse(await readFile(file, "utf8"));
+      let changed = 0;
+      for (const run of trace.runs) {
+        if (run.error || !graders.has(run.scenario)) {
+          continue;
+        }
+        const graded = graders.get(run.scenario)(run.answer);
+        if (graded.pass !== run.pass) {
+          changed += 1;
+        }
+        run.pass = graded.pass;
+        run.detail = graded.detail;
+      }
+      trace.regradedOn = new Date().toISOString();
+      await writeFile(file, `${JSON.stringify(trace, null, 2)}\n`);
+      console.log(`${name}: ${changed} result${changed === 1 ? "" : "s"} changed`);
+    }
+  }
+
   static async summary() {
     const lines = ["| Model | Case | Model alone | Section Six network |", "| --- | --- | --- | --- |"];
     for (const name of (await readdir(Evaluation.TRACES)).filter((entry) => /^eval-.*\.json$/.test(entry)).sort()) {
@@ -252,7 +282,9 @@ class Evaluation {
   }
 }
 
-if (process.argv.includes("--summary")) {
+if (process.argv.includes("--regrade")) {
+  await Evaluation.regrade();
+} else if (process.argv.includes("--summary")) {
   await Evaluation.summary();
 } else {
   await Evaluation.run();

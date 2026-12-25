@@ -1,6 +1,6 @@
 # Section Six
 
-![The Section Six desk: the case docket, the step rail and the assistant](docs/screenshots/desk.png)
+![The application form filled in by the assistant on a live model, with the chat beside it](docs/screenshots/desk.png)
 
 An open agentic website for India's Right to Information Act, 2005. A citizen brings a complaint about a public office. The page and its three agents turn it into an application that asks for records, check it against the Act and the central Rules, track the reply and appeal dates, read the officer's reply, and draft the first and second appeals. Any other agentic website can call the same network.
 
@@ -31,6 +31,10 @@ Everything in this table works without an AI key. With a key, the agents do the 
 | 7. First appeal | Drafts the Section 19(1) appeal with the right facts for no reply or a bad reply | Sections 7(2), 7(6), 19(1) |
 | 8. Second appeal | Drafts the Section 19(3) appeal to the right Commission and lists rule 8's six papers, index included | Section 19(3), rule 8 |
 | 9. Hand-off | Saves each document as a file after the site's own dialog; the citizen files it | Nothing leaves the browser |
+
+| Deadlines on the Act's clock | The officer's reply, read against the Act | The site's own dialog before a file is saved |
+| --- | --- | --- |
+| ![Deadlines chart](docs/screenshots/deadlines.png) | ![Reply findings](docs/screenshots/reply-review.png) | ![Save dialog](docs/screenshots/save-dialog.png) |
 
 The law's text is quoted word for word from 29 provisions, each with its source link, and published as open data in `data/rti-act-sections.json`.
 

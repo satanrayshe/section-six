@@ -57,6 +57,18 @@ export class DeskPage {
   /**
    * The text fields fill_form can set, with the draft part each belongs to.
    */
+  /**
+   * The documents the page can save as files.
+   */
+  static DOCUMENTS = ["application", "first_appeal", "second_appeal", "deadlines_calendar"];
+
+  /**
+   * The key the case is kept under in this browser's storage, and a stand-in storage a
+   * test may set.
+   */
+  static CASE_KEY = "section-six.case.v1";
+  static storage = null;
+
   static TEXT_FIELDS = {
     authorityName: "application",
     authorityAddress: "application",
@@ -89,7 +101,7 @@ export class DeskPage {
     if (typeof Blob === "undefined" || typeof URL.createObjectURL !== "function") {
       throw new Error("Saving a file needs a browser.");
     }
-    const url = URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
+    const url = URL.createObjectURL(new Blob([text], {type: fileName.endsWith(".ics") ? "text/calendar;charset=utf-8" : "text/plain;charset=utf-8"}));
     const link = document.createElement("a");
     link.href = url;
     link.download = fileName;
@@ -108,6 +120,7 @@ export class DeskPage {
     this.doc = doc;
     this.version = 0;
     this.lastExport = null;
+    this.kept = false;
     this.draft = DeskPage.emptyDraft();
     this.el = {};
     for (const id of [
@@ -123,6 +136,8 @@ export class DeskPage {
       "faa-address", "appeal-grounds", "appeal-filed-on", "appeal-decision-on",
       "appeal-preview", "download-appeal", "appeal-status",
       "section-select", "section-title", "section-text", "section-note", "section-source",
+      "next-step", "keep-case", "forget-case", "reply-findings", "download-calendar", "calendar-status",
+      "second-grounds", "second-preview", "download-second", "second-status",
     ]) {
       this.el[id] = doc.getElementById(id);
     }
@@ -156,6 +171,7 @@ export class DeskPage {
       filing: {receivedOn: "", viaApio: false, registrationNo: ""},
       reply: {status: "none", receivedOn: "", text: ""},
       appeal: {faaAddress: "", grounds: "", filedOn: "", decisionOn: ""},
+      secondAppeal: {grounds: ""},
     };
   }
 
@@ -173,7 +189,7 @@ export class DeskPage {
     const built = RtiRules.buildApplication(app, RtiRules.todayIso());
     const portalText = RtiRules.numberedQuestions(app.questions);
     const ready = {};
-    for (const kind of ["application", "first_appeal"]) {
+    for (const kind of DeskPage.DOCUMENTS) {
       const check = this.checkExport({document: kind, expectedVersion: this.version});
       ready[kind] = check.ok ? "ready" : check.reason;
     }
@@ -186,6 +202,10 @@ export class DeskPage {
       filing: draft.filing,
       reply: draft.reply,
       appeal: draft.appeal,
+      secondAppeal: draft.secondAppeal,
+      replyReview: this.replyReview(),
+      nextStep: RtiRules.nextStep(draft),
+      caseKept: this.kept,
       checks: {
         words: built.words,
         wordLimit: RtiRules.WORD_LIMIT,
@@ -409,8 +429,12 @@ export class DeskPage {
     if (text.length > DeskPage.LIMITS.grounds) {
       return {ok: false, reason: `The grounds are longer than ${DeskPage.LIMITS.grounds} characters.`, field: "grounds"};
     }
+    const which = args?.appeal === undefined ? "first" : args.appeal;
+    if (!["first", "second"].includes(which)) {
+      return {ok: false, reason: "appeal must be first or second.", field: "appeal"};
+    }
     const next = JSON.parse(JSON.stringify(this.draft));
-    next.appeal.grounds = text;
+    next[which === "second" ? "secondAppeal" : "appeal"].grounds = text;
     this.commit(next, !options.fromPage);
     return this.getState();
   }
@@ -460,6 +484,193 @@ export class DeskPage {
     this.draft = next;
     this.version += 1;
     this.render(fields);
+    this.persist();
+  }
+
+  /**
+   * Review the pasted reply against the Act, with the case's dates when it has them.
+   *
+   * :return: The result of RtiRules.reviewReply, or null when no reply text is pasted.
+   */
+  replyReview() {
+    const reply = this.draft.reply;
+    if (!reply.text.trim()) {
+      return null;
+    }
+    const input = {replyText: reply.text};
+    if (this.draft.filing.receivedOn && reply.status === "received" && reply.receivedOn) {
+      input.receivedOn = this.draft.filing.receivedOn;
+      input.replyReceivedOn = reply.receivedOn;
+      input.viaApio = this.draft.filing.viaApio;
+      input.lifeOrLiberty = this.draft.application.lifeOrLiberty;
+    }
+    return RtiRules.reviewReply(input);
+  }
+
+  /**
+   * Where the case is kept: the stand-in a test set, or this browser's local storage.
+   *
+   * :return: The storage, or null when the browser offers none.
+   */
+  static store() {
+    if (DeskPage.storage) {
+      return DeskPage.storage;
+    }
+    try {
+      return typeof window !== "undefined" ? window.localStorage : null;
+    } catch (error) {
+      // Storage is blocked, as in some private windows. The page works without it.
+      return null;
+    }
+  }
+
+  /**
+   * Write the case to this browser's storage, when the visitor asked to keep it.
+   */
+  persist() {
+    const store = DeskPage.store();
+    if (!this.kept || !store) {
+      return;
+    }
+    try {
+      store.setItem(DeskPage.CASE_KEY, JSON.stringify({savedOn: RtiRules.todayIso(), draft: this.draft}));
+    } catch (error) {
+      // Storage is full or blocked. The page keeps working; the case is just not kept.
+      this.kept = false;
+      this.el["keep-case"].checked = false;
+    }
+  }
+
+  /**
+   * Turn keeping the case in this browser on or off. Off also deletes the stored copy.
+   *
+   * :param on: True to keep the case.
+   */
+  keepCase(on) {
+    this.kept = Boolean(on) && Boolean(DeskPage.store());
+    this.el["keep-case"].checked = this.kept;
+    if (this.kept) {
+      this.persist();
+      return;
+    }
+    const store = DeskPage.store();
+    if (store) {
+      store.removeItem(DeskPage.CASE_KEY);
+    }
+  }
+
+  /**
+   * Load the case kept in this browser, if there is one and every field passes the same
+   * checks as the form. Anything else is ignored: stored text is data, never trusted.
+   *
+   * :return: True when a case was restored.
+   */
+  restoreCase() {
+    const store = DeskPage.store();
+    if (!store) {
+      return false;
+    }
+    let raw = null;
+    try {
+      raw = JSON.parse(store.getItem(DeskPage.CASE_KEY) || "null");
+    } catch (error) {
+      return false;
+    }
+    const next = this.cleanDraft(raw && raw.draft);
+    if (!next) {
+      return false;
+    }
+    this.draft = next;
+    this.kept = true;
+    this.version += 1;
+    this.render(true);
+    return true;
+  }
+
+  /**
+   * Rebuild a stored draft field by field through the form's own checks.
+   *
+   * :param stored: The stored draft, of any shape.
+   * :return: A clean draft, or null when any part fails a check.
+   */
+  cleanDraft(stored) {
+    const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+    if (!isObject(stored)) {
+      return null;
+    }
+    const next = DeskPage.emptyDraft();
+    const part = (name) => (isObject(stored[name]) ? stored[name] : {});
+    const app = part("application");
+    const filing = part("filing");
+    const reply = part("reply");
+    const appeal = part("appeal");
+    const fields = {
+      authorityLevel: app.authorityLevel, authorityName: app.authorityName, authorityAddress: app.authorityAddress,
+      applicantName: app.applicantName, applicantAddress: app.applicantAddress, email: app.email, phone: app.phone,
+      language: app.language, bpl: app.bpl, lifeOrLiberty: app.lifeOrLiberty,
+      receivedOn: filing.receivedOn, viaApio: filing.viaApio, registrationNo: filing.registrationNo,
+      replyStatus: reply.status, replyReceivedOn: reply.receivedOn,
+      faaAddress: appeal.faaAddress, appealFiledOn: appeal.filedOn, appealDecisionOn: appeal.decisionOn,
+    };
+    for (const [field, value] of Object.entries(fields)) {
+      if (value === undefined) {
+        continue;
+      }
+      if (typeof value !== "string" && typeof value !== "boolean") {
+        return null;
+      }
+      if (this.applyField(next, field, value)) {
+        return null;
+      }
+    }
+    if (next.filing.receivedOn && !RtiRules.computeDates(this.datesInput(next)).ok) {
+      return null;
+    }
+    const texts = [
+      [part("complaint").text, DeskPage.LIMITS.complaint, (text) => { next.complaint.text = text; }],
+      [reply.text, DeskPage.LIMITS.replyText, (text) => { next.reply.text = text; }],
+      [appeal.grounds, DeskPage.LIMITS.grounds, (text) => { next.appeal.grounds = text; }],
+      [part("secondAppeal").grounds, DeskPage.LIMITS.grounds, (text) => { next.secondAppeal.grounds = text; }],
+    ];
+    for (const [value, limit, set] of texts) {
+      if (value === undefined) {
+        continue;
+      }
+      if (typeof value !== "string" || value.length > limit) {
+        return null;
+      }
+      set(value);
+    }
+    next.complaint.isSample = part("complaint").isSample === true;
+    if (app.questions !== undefined) {
+      const list = app.questions;
+      if (!Array.isArray(list) || list.length > DeskPage.LIMITS.questions) {
+        return null;
+      }
+      for (const text of list) {
+        if (typeof text !== "string" || text.length > DeskPage.LIMITS.question) {
+          return null;
+        }
+      }
+      next.application.questions = list.length ? [...list] : [""];
+    }
+    return next;
+  }
+
+  /**
+   * Delete the case from this browser and clear the page.
+   */
+  forgetCase() {
+    const store = DeskPage.store();
+    if (store) {
+      store.removeItem(DeskPage.CASE_KEY);
+    }
+    this.kept = false;
+    this.lastExport = null;
+    this.draft = DeskPage.emptyDraft();
+    this.version += 1;
+    this.el["export-status"].textContent = "";
+    this.render(true);
   }
 
   // ---------------------------------------------------------------- export
@@ -473,13 +684,16 @@ export class DeskPage {
    */
   checkExport(args) {
     const kind = args?.document;
-    if (!["application", "first_appeal"].includes(kind)) {
-      return {ok: false, reason: "document must be application or first_appeal.", field: "document"};
+    if (!DeskPage.DOCUMENTS.includes(kind)) {
+      return {ok: false, reason: `document must be one of: ${DeskPage.DOCUMENTS.join(", ")}.`, field: "document"};
     }
     if (args.expectedVersion !== this.version) {
       return {ok: false, reason: `The draft changed since it was read (version ${this.version}, not ${args.expectedVersion}). Read it again and use the new version.`, field: "expectedVersion"};
     }
     const app = this.draft.application;
+    if (kind === "deadlines_calendar") {
+      return this.checkCalendar();
+    }
     if (!app.authorityName) {
       return {ok: false, reason: "Add the name of the public authority.", field: "authorityName"};
     }
@@ -531,6 +745,9 @@ export class DeskPage {
     for (const step of dates.steps || []) {
       steps[step.key] = step;
     }
+    if (kind === "second_appeal") {
+      return this.checkSecondAppeal(dates, steps, today);
+    }
     if (reply.status !== "received" && steps.reply_due && steps.reply_due.date >= today) {
       return {ok: false, reason: `The reply is not due until ${steps.reply_due.dateLabel}. A first appeal for no reply can be filed after that (Section 19(1)).`, field: "replyStatus"};
     }
@@ -563,15 +780,104 @@ export class DeskPage {
    * :return: {ok: true, document, fileName, words, characters, savedOn} or the refusal
    *   from checkExport.
    */
+  /**
+   * Check that the second appeal can be saved.
+   *
+   * :param dates: The case's dates.
+   * :param steps: The same dates by key.
+   * :param today: Today's ISO date.
+   * :return: The same shape as checkExport.
+   */
+  checkSecondAppeal(dates, steps, today) {
+    const app = this.draft.application;
+    const appeal = this.draft.appeal;
+    if (!appeal.filedOn) {
+      return {ok: false, reason: "Add the date the first appeal was filed (step 4). A second appeal follows a first appeal (Section 19(3)).", field: "appealFiledOn"};
+    }
+    const due = steps.first_appeal_decision_due;
+    if (!appeal.decisionOn && due && due.date >= today) {
+      return {ok: false, reason: `The first appeal's decision is not due until ${due.dateLabel}. A second appeal for no decision can be filed after that (Section 19(3)).`, field: "appealDecisionOn"};
+    }
+    if (!this.draft.secondAppeal.grounds.trim()) {
+      return {ok: false, reason: "Write the grounds of the second appeal.", field: "grounds"};
+    }
+    const text = RtiRules.buildSecondAppeal(this.draft, dates, today);
+    const last = steps.second_appeal_last_day;
+    const fileName = `rti-second-appeal-${today}.txt`;
+    return {
+      ok: true,
+      document: "second_appeal",
+      fileName: fileName,
+      words: RtiRules.countWords(text),
+      characters: text.length,
+      details: {
+        "Document": "Second appeal (Section 19(3))",
+        "To": `${app.authorityLevel === "state" ? "State" : "Central"} Information Commission`,
+        "Appellant": app.applicantName,
+        "First appeal": appeal.decisionOn ? `Decided, order received on ${RtiRules.label(appeal.decisionOn)}` : `Filed on ${RtiRules.label(appeal.filedOn)}, no order in time`,
+        "Last day for the second appeal": last ? `${last.dateLabel}${last.date < today ? " (passed: the Commission may admit a late appeal for sufficient cause)" : ""}` : "",
+        "File name": fileName,
+      },
+    };
+  }
+
+  /**
+   * Check that the deadlines calendar can be saved.
+   *
+   * :return: The same shape as checkExport.
+   */
+  checkCalendar() {
+    const built = RtiRules.buildCalendar(this.dates());
+    if (!built.ok) {
+      return built;
+    }
+    const today = RtiRules.todayIso();
+    const fileName = `rti-deadlines-${today}.ics`;
+    const details = {"Document": "Deadlines calendar (.ics), for any calendar app"};
+    for (const step of this.dates().steps) {
+      if (RtiRules.CALENDAR_STEPS[step.key] && step.daysFromToday >= 0) {
+        details[step.label] = step.dateLabel;
+      }
+    }
+    details["File name"] = fileName;
+    return {
+      ok: true,
+      document: "deadlines_calendar",
+      fileName: fileName,
+      words: RtiRules.countWords(built.text),
+      characters: built.text.length,
+      events: built.events,
+      details: details,
+    };
+  }
+
+  /**
+   * Build the text of one of the documents the page saves.
+   *
+   * :param kind: A name from DOCUMENTS.
+   * :return: The text.
+   */
+  documentText(kind) {
+    const today = RtiRules.todayIso();
+    if (kind === "application") {
+      return RtiRules.buildApplication(this.draft.application, today).text;
+    }
+    if (kind === "first_appeal") {
+      return RtiRules.buildFirstAppeal(this.draft, this.dates(), today);
+    }
+    if (kind === "second_appeal") {
+      return RtiRules.buildSecondAppeal(this.draft, this.dates(), today);
+    }
+    return RtiRules.buildCalendar(this.dates()).text;
+  }
+
   exportDraft(args) {
     const check = this.checkExport(args);
     if (!check.ok) {
       return check;
     }
     const today = RtiRules.todayIso();
-    const text = check.document === "application"
-      ? RtiRules.buildApplication(this.draft.application, today).text
-      : RtiRules.buildFirstAppeal(this.draft, this.dates(), today);
+    const text = this.documentText(check.document);
     DeskPage.saveFile(check.fileName, text);
     this.lastExport = {document: check.document, fileName: check.fileName, savedOn: today};
     this.renderExportStatus();
@@ -659,6 +965,11 @@ export class DeskPage {
       }
     });
     e["section-select"].addEventListener("change", () => this.showSection(e["section-select"].value));
+    e["second-grounds"].addEventListener("input", () => this.setAppealGrounds({appeal: "second", grounds: e["second-grounds"].value}, {fromPage: true}));
+    e["download-second"].addEventListener("click", () => this.download("second_appeal", e["second-status"]));
+    e["download-calendar"].addEventListener("click", () => this.download("deadlines_calendar", e["calendar-status"]));
+    e["keep-case"].addEventListener("change", () => this.keepCase(Boolean(e["keep-case"].checked)));
+    e["forget-case"].addEventListener("click", () => this.forgetCase());
   }
 
   /**
@@ -763,6 +1074,7 @@ export class DeskPage {
       e["appeal-grounds"].value = d.appeal.grounds;
       e["appeal-filed-on"].value = d.appeal.filedOn;
       e["appeal-decision-on"].value = d.appeal.decisionOn;
+      e["second-grounds"].value = d.secondAppeal.grounds;
       for (const id of ["authority-name", "applicant-email", "applicant-phone", "received-on", "reply-date", "appeal-filed-on", "appeal-decision-on"]) {
         e[id].setCustomValidity("");
       }
@@ -773,8 +1085,35 @@ export class DeskPage {
     e["sample-label"].hidden = !d.complaint.isSample;
     e["reply-date"].disabled = d.reply.status !== "received";
     this.renderChecks();
+    e["keep-case"].checked = this.kept;
     this.renderTimeline();
     this.renderAppeal();
+    this.renderCase();
+  }
+
+  /**
+   * Draw what the case needs next, the reply's findings and the second appeal.
+   */
+  renderCase() {
+    const e = this.el;
+    const next = RtiRules.nextStep(this.draft);
+    e["next-step"].textContent = next.message;
+    e["next-step"].dataset.key = next.key;
+    e["next-step"].dataset.urgent = String(next.daysLeft !== null && next.daysLeft <= 7);
+    e["reply-findings"].replaceChildren();
+    const review = this.replyReview();
+    if (review && review.ok) {
+      for (const finding of review.findings) {
+        const item = this.doc.createElement("li");
+        item.dataset.code = finding.code;
+        item.textContent = `${finding.message} (Section ${finding.section})`;
+        e["reply-findings"].append(item);
+      }
+    }
+    const second = this.checkExport({document: "second_appeal", expectedVersion: this.version});
+    e["second-status"].textContent = second.ok ? "Ready to save." : second.reason;
+    e["second-preview"].textContent = RtiRules.buildSecondAppeal(this.draft, this.dates(), RtiRules.todayIso());
+    e["calendar-status"].textContent = "";
   }
 
   /**
@@ -929,9 +1268,12 @@ export class DeskPage {
    */
   renderExportStatus() {
     if (this.lastExport) {
-      this.el["export-status"].textContent = `Saved ${this.lastExport.fileName}. File it yourself: see "Where to file" above.`;
+      this.el["export-status"].textContent = this.lastExport.document === "deadlines_calendar"
+        ? `Saved ${this.lastExport.fileName}. Open it to add the dates to your calendar.`
+        : `Saved ${this.lastExport.fileName}. File it yourself: see "Where to file" above.`;
     }
   }
 }
 
 DeskPage.page = new DeskPage(document);
+DeskPage.page.restoreCase();

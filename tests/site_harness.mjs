@@ -210,6 +210,7 @@ export class Harness {
     });
     page.setQuestions({questions: [""]}, {fromPage: true});
     page.setAppealGrounds({grounds: ""});
+    page.setAppealGrounds({appeal: "second", grounds: ""});
     page.setComplaint("");
     page.setReplyText("");
     page.lastExport = null;

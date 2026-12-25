@@ -38,6 +38,16 @@
         <p class="notice"><strong>Not legal advice.</strong> This site drafts documents. You file them yourself on rtionline.gov.in (central authorities), your State's portal, or by post. Nothing you type here is sent to any government office. The form, checks, dates and the Act's text work without an AI key.</p>
       </section>
 
+      <section id="case" class="card case" aria-labelledby="case-heading">
+        <h2 id="case-heading">Your case</h2>
+        <p id="next-step" class="next-step" role="status"></p>
+        <div class="actions">
+          <label class="choice"><input id="keep-case" type="checkbox"> Keep this case in this browser, so the deadlines are here when I come back</label>
+          <button id="forget-case" type="button" class="link-button">Forget this case and clear the page</button>
+        </div>
+        <p class="help">Kept only in this browser's storage on this device. Nothing is uploaded. Do not tick this on a shared computer.</p>
+      </section>
+
       <section id="complaint" class="card" aria-labelledby="complaint-heading">
         <h2 id="complaint-heading"><span class="step-no">1</span> What went wrong?</h2>
         <p class="help">Describe the problem in your own words. It stays on this page. The application itself needs no reasons (Section 6(2)).</p>
@@ -149,6 +159,10 @@
         <label class="choice"><input id="via-apio" type="checkbox"> I gave it to an Assistant PIO (adds 5 days, Section 5(2))</label>
         <p id="timeline-message" class="status" role="status"></p>
         <ol id="timeline-list" class="timeline"></ol>
+        <div class="actions">
+          <button id="download-calendar" type="button" class="secondary">Add these dates to my calendar (.ics)</button>
+        </div>
+        <p id="calendar-status" class="status" role="status"></p>
       </section>
 
       <section id="appeal" class="card" aria-labelledby="appeal-heading">
@@ -164,6 +178,7 @@
           <input id="reply-date" type="date">
           <label for="reply-text">Paste the reply <span class="optional">(optional; the assistant reads it to find unanswered questions)</span></label>
           <textarea id="reply-text" rows="3" maxlength="6000"></textarea>
+          <ul id="reply-findings" class="hints" aria-label="What the Act says about this reply"></ul>
         </fieldset>
         <fieldset>
           <legend>The appeal</legend>
@@ -187,6 +202,18 @@
           <button id="download-appeal" type="button">Download the appeal</button>
         </div>
         <p id="appeal-status" class="status" role="status"></p>
+      </section>
+
+      <section id="second-appeal" class="card" aria-labelledby="second-heading">
+        <h2 id="second-heading"><span class="step-no">5</span> If the first appeal fails</h2>
+        <p class="help">A second appeal goes to the Information Commission within 90 days of the first appeal's decision, or of the date it should have come (Section 19(3)). Enter the first appeal's dates in step 4.</p>
+        <label for="second-grounds">Grounds of the second appeal</label>
+        <textarea id="second-grounds" rows="5" maxlength="4000"></textarea>
+        <pre id="second-preview" class="document" tabindex="0" aria-label="Second appeal preview"></pre>
+        <div class="actions">
+          <button id="download-second" type="button">Download the second appeal</button>
+        </div>
+        <p id="second-status" class="status" role="status"></p>
       </section>
 
       <section id="act" class="card" aria-labelledby="act-heading">

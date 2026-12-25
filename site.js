@@ -26,7 +26,7 @@ export class AssistantMount {
   static DIALOGS = {
     "export_draft": {
       title: "Save this draft as a file?",
-      sentence: "Your browser will save the document below as a text file on this device. Nothing is filed or sent to any office.",
+      sentence: "Your browser will save the file below on this device. Nothing is filed or sent to any office.",
       confirm: "Save the file",
       decline: "Don't save",
     },

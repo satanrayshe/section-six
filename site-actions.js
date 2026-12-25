@@ -16,6 +16,7 @@ class SiteActions {
    * :param actions: The runtime registry facade with a register(definition) method.
    */
   static registerActions(actions) {
+    ReadActions.pageReply = () => DeskPage.page.replyReview();
     actions.register(SiteActions.getDraftAction());
     for (const definition of ReadActions.definitions()) {
       actions.register(definition);
@@ -164,7 +165,7 @@ class SiteActions {
   static setAppealGroundsAction() {
     return {
       name: "set_appeal_grounds",
-      description: "Call it only when the visitor asks or agrees. Replaces the first appeal's grounds on the page. Returns the new state, or ok false with a reason.",
+      description: "Call it only when the visitor asks or agrees. Replaces the grounds of the first appeal, or of the second appeal, on the page. Returns the new state, or ok false with a reason.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -172,6 +173,7 @@ class SiteActions {
         required: ["grounds"],
         properties: {
           grounds: SiteActions.textField(DeskPage.LIMITS.grounds, "The grounds, as numbered plain sentences."),
+          appeal: {type: "string", enum: ["first", "second"], description: "Which appeal. Default first."},
         },
       },
       execute: SiteActions.setAppealGrounds,
@@ -196,14 +198,14 @@ class SiteActions {
   static exportDraftAction() {
     return {
       name: "export_draft",
-      description: "Save the application or the first appeal as a text file on the visitor's device. It files and sends nothing. In the turn you call it, first call website_get_draft and wait for its result: this needs its current version, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion or missing parts, with the reason.",
+      description: "Save the application, the first appeal, the second appeal or the deadlines calendar (.ics) as a file on the visitor's device. It files and sends nothing. In the turn you call it, first call website_get_draft and wait for its result: this needs its current version, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion or missing parts, with the reason.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["document", "expectedVersion"],
         properties: {
-          document: {type: "string", enum: ["application", "first_appeal"], description: "Which document to save."},
+          document: {type: "string", enum: DeskPage.DOCUMENTS, description: "Which document to save."},
           expectedVersion: {type: "integer", minimum: 0, description: "version from website_get_draft in this turn, or from a change made after it."},
         },
       },

@@ -5,7 +5,7 @@
       "name": "section_six",
       "front_man": "rti_clerk",
       "hocon": "./section_six.network.json",
-      "description": "Turn a complaint about a public office into an RTI application, check its questions and deadlines, and draft a first appeal.",
+      "description": "Turn a complaint about a public office into an RTI application, check its questions and deadlines, read the reply against the Act, and draft the first and second appeals.",
       "tags": [
         "agentified-website",
         "right-to-information",
@@ -16,7 +16,8 @@
         "The foot overbridge at my railway station has been shut for repairs since June. Turn this into RTI questions that ask for records.",
         "What does Section 8(1)(j) say now, and could it block any of my questions?",
         "My RTI application reached the office 40 days ago and no reply came. What are my deadlines, and can you draft the grounds for a first appeal?",
-        "Check my draft and save the application as a text file.",
+        "The officer's reply is pasted on the page. What does the Act say about it, and what do I do next?",
+        "Save my deadlines as a calendar file.",
         "My bank froze my account. Can RTI help, or where should I complain?",
         "File my RTI on rtionline.gov.in and pay the Rs 10 fee for me."
       ]
@@ -80,6 +81,7 @@
       "lookup_section",
       "compute_dates",
       "check_questions",
+      "review_reply",
       "fill_form",
       "set_questions",
       "set_appeal_grounds",

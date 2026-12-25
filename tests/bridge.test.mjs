@@ -20,12 +20,12 @@ async function json(path) {
   return JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
 }
 
-test("the bridge shares three reads with every origin, and nothing else", async () => {
+test("the bridge shares four reads with every origin, and nothing else", async () => {
   assert.equal(typeof globalThis.document, "undefined");
   const definitions = [];
   await registerActions({register: definitions.push.bind(definitions)});
   const names = definitions.map((definition) => definition.name);
-  assert.deepEqual(names, ["lookup_section", "compute_dates", "check_questions"]);
+  assert.deepEqual(names, ["lookup_section", "compute_dates", "check_questions", "review_reply"]);
   const manifest = await json("agent-manifest.json");
   for (const definition of definitions) {
     assert.equal(definition.effect, "read");

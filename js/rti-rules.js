@@ -520,4 +520,298 @@ export class RtiRules {
     lines.push("", `${words.place}:`, `${words.date}: ${RtiRules.label(today)}`, "", words.appealSignature);
     return lines.join("\n");
   }
+
+  /**
+   * The exemption clauses a reply may name, as the page's quoted Section 8(1) letters them.
+   */
+  static EXEMPTION_PATTERN = /\b8\s*\(\s*1\s*\)\s*\(\s*([a-j])\s*\)/gi;
+
+  /**
+   * Read an officer's reply against the Act. These are word checks on the reply's text and
+   * date checks on its dates: each finding points to the provision behind it, and none is
+   * a ruling.
+   *
+   * :param input: replyText, and optionally receivedOn (the date the office received the
+   *   application), replyReceivedOn, viaApio and lifeOrLiberty.
+   * :return: {ok: true, replyDue, daysLate, exemptionsCited, findings}, or {ok: false,
+   *   reason, field}. Each finding has code, message and section.
+   */
+  static reviewReply(input) {
+    const args = input || {};
+    const text = String(args.replyText || "").trim();
+    if (!text) {
+      return {ok: false, reason: "Paste the text of the reply first.", field: "replyText"};
+    }
+    let replyDue = null;
+    let daysLate = 0;
+    let daysToReply = null;
+    if (args.receivedOn && args.replyReceivedOn) {
+      const dates = RtiRules.computeDates({
+        receivedOn: args.receivedOn,
+        replyReceivedOn: args.replyReceivedOn,
+        viaApio: Boolean(args.viaApio),
+        lifeOrLiberty: Boolean(args.lifeOrLiberty),
+      });
+      if (!dates.ok) {
+        return dates;
+      }
+      replyDue = dates.steps.find((step) => step.key === "reply_due").date;
+      daysLate = Math.max(0, RtiRules.daysBetween(replyDue, args.replyReceivedOn));
+      daysToReply = RtiRules.daysBetween(args.receivedOn, args.replyReceivedOn);
+    }
+    const findings = [];
+    if (daysLate > 0) {
+      findings.push({
+        code: "late",
+        message: `The reply came ${daysLate} day${daysLate === 1 ? "" : "s"} after the time limit (${RtiRules.label(replyDue)}). Section 7(6) says the information is then provided free of charge.`,
+        section: "7(6)",
+      });
+      if (/\b(fee|fees|charge|charges|deposit|payment)\b/i.test(text)) {
+        findings.push({
+          code: "fee_after_time_limit",
+          message: "The reply asks for money, but it came after the time limit. Ask in the appeal for the information free of charge.",
+          section: "7(6)",
+        });
+      }
+    }
+    if (/\btransferr?ed\b/i.test(text)) {
+      const late = daysToReply !== null && daysToReply > 5;
+      findings.push({
+        code: late ? "transferred_late" : "transferred",
+        message: late
+          ? `The reply says the application was transferred, and it reached you ${daysToReply} days after the office received the application. Section 6(3) says a transfer is made within five days and the applicant is told immediately. Ask when the transfer was made, and follow up with the authority it went to.`
+          : "The reply says the application was transferred. Section 6(3) covers transfers: follow up with the authority it went to.",
+        section: "6(3)",
+      });
+    }
+    const cited = new Set();
+    for (const match of text.matchAll(RtiRules.EXEMPTION_PATTERN)) {
+      cited.add(`8(1)(${match[1].toLowerCase()})`);
+    }
+    const exemptionsCited = Array.from(cited).sort();
+    const refused = exemptionsCited.length > 0
+      || /\b(reject(ed|s|ion)?|refus(ed|al|es)|den(ied|ial|y|ies)|cannot be (provided|given|supplied|furnished|disclosed))\b/i.test(text);
+    if (exemptionsCited.length) {
+      findings.push({
+        code: "exemption_cited",
+        message: `The reply relies on Section ${exemptionsCited.join(", ")}. Read the clause, then Section 8(2) (public interest) and Section 10(1) (the part of a record that is not exempt). In an appeal the officer has to justify the denial (Section 19(5)).`,
+        section: "8(1)",
+      });
+    }
+    if (refused && !/\b(because|reasons?|since|as the|on the grounds?|in view of|due to)\b/i.test(text)) {
+      findings.push({
+        code: "no_reasons_given",
+        message: "The reply refuses but does not seem to give reasons. Section 7(8)(i) says a rejection must state them.",
+        section: "7(8)",
+      });
+    }
+    if (refused && !/\bappe(al|llate)\b/i.test(text)) {
+      findings.push({
+        code: "no_appeal_details",
+        message: "The reply refuses but does not mention the appeal period or the appellate authority. Section 7(8)(ii) and (iii) say it must.",
+        section: "7(8)",
+      });
+    }
+    return {ok: true, replyDue: replyDue, daysLate: daysLate, exemptionsCited: exemptionsCited, findings: findings};
+  }
+
+  /**
+   * Say what the case needs next, from its dates and today's date.
+   *
+   * :param draft: A draft with application.lifeOrLiberty, filing, reply and appeal.
+   * :return: {key, message, due, daysLeft, section}. due is an ISO date or null, and
+   *   daysLeft is negative once that date has passed.
+   */
+  static nextStep(draft) {
+    const step = (key, message, due, section) => ({
+      key: key,
+      message: message,
+      due: due || null,
+      daysLeft: due ? RtiRules.daysBetween(RtiRules.todayIso(), due) : null,
+      section: section,
+    });
+    if (!draft.filing.receivedOn) {
+      return step("file_application", "File the application, then enter the date the office received it to see your deadlines.", null, "6(1)");
+    }
+    const input = {
+      receivedOn: draft.filing.receivedOn,
+      viaApio: Boolean(draft.filing.viaApio),
+      lifeOrLiberty: Boolean(draft.application.lifeOrLiberty),
+    };
+    const replied = draft.reply.status === "received" && draft.reply.receivedOn;
+    if (replied) {
+      input.replyReceivedOn = draft.reply.receivedOn;
+    }
+    if (draft.appeal.filedOn) {
+      input.firstAppealFiledOn = draft.appeal.filedOn;
+      if (draft.appeal.decisionOn) {
+        input.firstAppealDecisionOn = draft.appeal.decisionOn;
+      }
+    }
+    const dates = RtiRules.computeDates(input);
+    if (!dates.ok) {
+      return step("fix_dates", dates.reason, null, "7(1)");
+    }
+    const at = {};
+    for (const entry of dates.steps) {
+      at[entry.key] = entry;
+    }
+    const left = (entry) => {
+      const days = entry.daysFromToday;
+      if (days > 1) {
+        return `${days} days left`;
+      }
+      return days === 1 ? "1 day left" : "today";
+    };
+    if (draft.appeal.filedOn) {
+      const second = at.second_appeal_last_day;
+      if (!draft.appeal.decisionOn && at.first_appeal_decision_due.daysFromToday >= 0) {
+        const due = at.first_appeal_decision_due;
+        return step("await_appeal_decision", `Wait for the first appeal's decision. It is due by ${due.dateLabel} (${left(due)}).`, due.date, "19(6)");
+      }
+      if (second.daysFromToday < 0) {
+        return step("second_appeal_late", `The last day for the second appeal was ${second.dateLabel}. The Commission may admit a late appeal for sufficient cause.`, second.date, "19(3)");
+      }
+      const why = draft.appeal.decisionOn ? "If the decision does not give you the information" : "No decision came on the first appeal in time";
+      return step("file_second_appeal", `${why}: file the second appeal with the Information Commission by ${second.dateLabel} (${left(second)}).`, second.date, "19(3)");
+    }
+    const last = at.first_appeal_last_day;
+    if (replied) {
+      if (last.daysFromToday < 0) {
+        return step("first_appeal_late", `The last day for a first appeal was ${last.dateLabel}. The appellate officer may admit a late appeal for sufficient cause.`, last.date, "19(1)");
+      }
+      return step("check_reply", `Check the reply against your questions. If it refuses or leaves something out, file the first appeal by ${last.dateLabel} (${left(last)}).`, last.date, "19(1)");
+    }
+    const due = at.reply_due;
+    if (due.daysFromToday >= 0) {
+      return step("await_reply", `Wait for the reply. It is due by ${due.dateLabel} (${left(due)}).`, due.date, "7(1)");
+    }
+    if (last.daysFromToday < 0) {
+      return step("first_appeal_late", `No reply came, and the last day for a first appeal was ${last.dateLabel}. The appellate officer may admit a late appeal for sufficient cause.`, last.date, "19(1)");
+    }
+    return step("file_first_appeal", `No reply came by ${due.dateLabel}, which counts as a refusal (Section 7(2)). File the first appeal by ${last.dateLabel} (${left(last)}).`, last.date, "19(1)");
+  }
+
+  /**
+   * The deadlines a calendar file carries, with the title each gets.
+   */
+  static CALENDAR_STEPS = {
+    reply_due: "RTI: reply due from the Public Information Officer",
+    first_appeal_last_day: "RTI: last day for the first appeal",
+    first_appeal_decision_due: "RTI: first appeal decision due",
+    second_appeal_last_day: "RTI: last day for the second appeal",
+  };
+
+  /**
+   * Fold one calendar line so no line is longer than 75 octets (RFC 5545, 3.1).
+   *
+   * :param line: The unfolded line. ASCII only.
+   * :return: The folded lines.
+   */
+  static foldCalendarLine(line) {
+    const parts = [];
+    let rest = line;
+    let room = 75;
+    while (rest.length > room) {
+      parts.push(rest.slice(0, room));
+      rest = ` ${rest.slice(room)}`;
+    }
+    parts.push(rest);
+    return parts;
+  }
+
+  /**
+   * Build an iCalendar file with one all-day event for each deadline still to come.
+   *
+   * :param dates: A result of computeDates.
+   * :return: {ok: true, text, events}, or {ok: false, reason, field}.
+   */
+  static buildCalendar(dates) {
+    if (!dates || !dates.ok) {
+      return {ok: false, reason: (dates && dates.reason) || "Enter the date the office received the application first.", field: "receivedOn"};
+    }
+    const compact = (iso) => iso.replaceAll("-", "");
+    const escape = (text) => text.replace(/[^\x20-\x7e]/g, "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Section Six//RTI deadlines//EN", "CALSCALE:GREGORIAN"];
+    let events = 0;
+    for (const step of dates.steps) {
+      const title = RtiRules.CALENDAR_STEPS[step.key];
+      if (!title || step.daysFromToday < 0) {
+        continue;
+      }
+      events += 1;
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${step.key}-${compact(step.date)}@section-six`,
+        `DTSTAMP:${compact(dates.today)}T000000Z`,
+        `DTSTART;VALUE=DATE:${compact(step.date)}`,
+        `DTEND;VALUE=DATE:${compact(RtiRules.addDays(step.date, 1))}`,
+        `SUMMARY:${escape(title)}`,
+        `DESCRIPTION:${escape(`Section ${step.section} of the RTI Act, 2005. ${step.note}`.trim())}`,
+        "END:VEVENT",
+      );
+    }
+    if (!events) {
+      return {ok: false, reason: "Every deadline for this case has already passed, so there is nothing to put in a calendar.", field: "receivedOn"};
+    }
+    lines.push("END:VCALENDAR");
+    const folded = [];
+    for (const line of lines) {
+      folded.push(...RtiRules.foldCalendarLine(line));
+    }
+    return {ok: true, text: `${folded.join("\r\n")}\r\n`, events: events};
+  }
+
+  /**
+   * Build the second appeal to the Information Commission under Section 19(3). The
+   * enclosures are the papers rule 8 of the central RTI Rules, 2012 lists.
+   *
+   * :param draft: The page's draft.
+   * :param dates: A result of computeDates for the draft.
+   * :param today: Today's ISO date.
+   * :return: The appeal's text.
+   */
+  static buildSecondAppeal(draft, dates, today) {
+    const app = draft.application;
+    const level = app.authorityLevel === "state" ? "state" : "central";
+    const officer = level === "state" ? "State Public Information Officer" : "Central Public Information Officer";
+    const commission = level === "state" ? "The State Information Commission" : "The Central Information Commission";
+    const authority = app.authorityName || "[public authority]";
+    const label = (iso) => (iso ? RtiRules.label(iso) : "[date]");
+    const at = {};
+    for (const step of (dates && dates.ok ? dates.steps : [])) {
+      at[step.key] = step;
+    }
+    const lines = ["To", commission, "", "Subject: Second appeal under Section 19(3) of the Right to Information Act, 2005", ""];
+    lines.push(`1. Name of the appellant: ${app.applicantName || "[name]"}`);
+    lines.push(`2. Address for correspondence: ${String(app.applicantAddress || "").trim() || "[address]"}`);
+    const reg = draft.filing.registrationNo ? `, registration number ${draft.filing.registrationNo}` : "";
+    lines.push(`3. RTI application to the ${officer}, ${authority}, received on ${label(draft.filing.receivedOn)}${reg}.`);
+    lines.push(draft.reply.status === "received" && draft.reply.receivedOn
+      ? `4. Reply of the ${officer}: received on ${label(draft.reply.receivedOn)}.`
+      : `4. Reply of the ${officer}: none was received within the time limit in Section 7(1).`);
+    lines.push(`5. First appeal to the First Appellate Authority, ${authority}, filed on ${label(draft.appeal.filedOn)}.`);
+    if (draft.appeal.decisionOn) {
+      lines.push(`6. Order of the First Appellate Authority: received on ${label(draft.appeal.decisionOn)}.`);
+    } else {
+      const due = at.first_appeal_decision_due ? ` (by ${at.first_appeal_decision_due.dateLabel})` : "";
+      lines.push(`6. Order of the First Appellate Authority: no order was received within the time in Section 19(6)${due}.`);
+    }
+    lines.push("", "7. Grounds of appeal:", String(draft.secondAppeal.grounds || "").trim() || "[grounds]", "");
+    lines.push(`8. Relief sought: direct the ${officer} to provide the information sought in the application.`);
+    lines.push(
+      "",
+      level === "state"
+        ? "Documents enclosed (your State's appeal rules may ask for others; the list below follows rule 8 of the central RTI Rules, 2012):"
+        : "Documents enclosed, authenticated and verified by the appellant (rule 8 of the RTI Rules, 2012):",
+      `(i) a copy of the application submitted to the ${officer};`,
+      `(ii) a copy of the reply received, if any, from the ${officer};`,
+      "(iii) a copy of the appeal made to the First Appellate Authority;",
+      "(iv) a copy of the Order received, if any, from the First Appellate Authority;",
+      "(v) copies of other documents relied upon by the appellant and referred to in this appeal;",
+      "(vi) an index of the documents referred to in the appeal.",
+    );
+    lines.push("", "Place:", `Date: ${RtiRules.label(today)}`, "", "Signature of the appellant");
+    return lines.join("\n");
+  }
 }

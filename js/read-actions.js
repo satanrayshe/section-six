@@ -77,6 +77,24 @@ export class ReadActions {
         execute: ReadActions.checkQuestions,
         ...extra,
       },
+      {
+        name: "review_reply",
+        description: "Read an officer's reply against the Act without changing anything: late reply (7(6)), exemption clauses it names (8(1)), a refusal with no reasons or appeal details (7(8)), a transfer (6(3)). Findings are word and date checks, not rulings.",
+        effect: "read",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            replyText: {type: "string", maxLength: 6000, description: "The reply's text. On Section Six's own page, leave it out to review the reply pasted there with the page's dates."},
+            receivedOn: ReadActions.dateField("Date the office received the application."),
+            replyReceivedOn: ReadActions.dateField("Date the reply came."),
+            viaApio: {type: "boolean", description: "Given to an Assistant PIO."},
+            lifeOrLiberty: {type: "boolean", description: "Concerns a person's life or liberty."},
+          },
+        },
+        execute: ReadActions.reviewReply,
+        ...extra,
+      },
     ];
   }
 
@@ -124,6 +142,25 @@ export class ReadActions {
    * :param args: {questions}.
    * :return: {ok: true, questions}: each question's number, text, words and hints.
    */
+  /**
+   * Set by the site's own page: returns the review of the reply pasted there. Other
+   * sites, through the bridge, have no page and must send the reply's text.
+   */
+  static pageReply = null;
+
+  /**
+   * Review a reply's text, or the page's pasted reply when no text is given.
+   *
+   * :param args: The action's arguments.
+   * :return: The review, or ok false with a reason.
+   */
+  static reviewReply(args) {
+    if (!String(args.replyText || "").trim() && ReadActions.pageReply) {
+      return ReadActions.pageReply() || RtiRules.reviewReply({});
+    }
+    return RtiRules.reviewReply(args);
+  }
+
   static checkQuestions(args) {
     return {ok: true, questions: RtiRules.checkQuestions(args.questions)};
   }

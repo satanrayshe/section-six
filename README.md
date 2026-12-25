@@ -77,7 +77,7 @@ How to read it:
 - It is one model and 55 runs per pass. Stronger models were tried and the free tier refused them for load, so there is no second column yet.
 - The cases exercise `rti_clerk` and `question_framer`. `appeal_writer` and `review_reply` are covered by the Node tests with a scripted model, not yet by a live-model case.
 
-Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with the tools each run called.
+Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with the tools each run called. The runs were made at commit `55ef5f2`. One instruction was changed after that (the front agent reads the complaint before it asks for questions, and its lines were shortened to fit the build's budget); the screenshots above are from a live run after that change.
 
 ## Evidence for each judging criterion
 

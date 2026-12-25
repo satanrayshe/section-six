@@ -1,178 +1,124 @@
 # Section Six
 
-An open agentic website for India's Right to Information Act, 2005. A citizen turns a complaint about a public office into an RTI application that asks for records, sees the deadlines the Act sets, and drafts a first appeal if no proper answer comes. An agent network fills in the real form on the page, and any other agentic website can call that network.
+![The Section Six desk: the case docket, the step rail and the assistant](docs/screenshots/desk.png)
+
+An open agentic website for India's Right to Information Act, 2005. A citizen brings a complaint about a public office. The page and its three agents turn it into an application that asks for records, check it against the Act and the central Rules, track the reply and appeal dates, read the officer's reply, and draft the first and second appeals. Any other agentic website can call the same network.
 
 - Live site: https://satanrayshe.github.io/section-six/
 - Network URL: `https://satanrayshe.github.io/section-six/section_six`
-- How it works with other agents, with the spec's checks run live: https://satanrayshe.github.io/section-six/conformance.html
+- The spec's interoperability checks, run live in your browser: https://satanrayshe.github.io/section-six/conformance.html
 
 **Not legal advice.** The site drafts documents. The citizen files them on rtionline.gov.in (central public authorities), a State portal, or by post. Nothing is sent to any government office from the site.
 
-![The RTI desk with the assistant beside it](docs/screenshots/desk.png)
+## Who it is for, and why
 
-## The problem
+The user is a person filing an RTI application without a lawyer. Satark Nagrik Sangathan's [Report Card on the Performance of Information Commissions in India, 2024-25](https://www.snsindia.org/wp-content/uploads/2025/10/Report-Card-Key-findings-2025.pdf) (October 2025) says "every year 4 to 6 million RTI applications are filed across the country" and that "most information seekers navigate the process of filing RTI applications and following up on their own". The same report found that nine commissions returned 51,148 appeals and complaints without passing any order between July 2024 and June 2025. The Central Information Commission's own data for 2024 "shows 38% of the appeals/complaints received were returned", and nearly 95% of those were never re-submitted. The report gives "the absence of an index or page numbering" as examples of the procedural deficiencies involved.
 
-Any citizen can ask a public authority for information it holds (Section 3). Applications often come back empty or are refused for avoidable reasons:
+Those are paperwork failures, and the rules behind them are public: the Act, the central RTI Rules, 2012 and RTI Online's guidelines. RTI Online is where a central application is filed. Knowing that a "why" question draws a non-answer, that a reply on day 35 makes the information free, or which six papers rule 8 wants with a second appeal is left to the applicant. Section Six turns those rules into checks on the page, and gives the drafting to agents that must quote the law from the page's own text.
 
-- they ask the officer to explain ("why was this not done?") instead of asking for the records that hold the answer;
-- they leave out a time period, so the officer does not know which records to search;
-- they ask for another person's personal information, which Section 8(1)(j) has exempted since 13 Nov 2025;
-- the citizen misses the 30-day first appeal window in Section 19(1), or does not know that no reply in 30 days counts as a refusal (Section 7(2)).
+## The whole job, on one page
 
-Section Six turns those rules into checks a first-time applicant can follow, and gives the drafting to agents that quote the Act instead of paraphrasing it.
+Everything in this table works without an AI key. With a key, the agents do the drafting steps through the same operations.
 
-## What it does
+| Step | What the page does | Rule behind it |
+| --- | --- | --- |
+| 1. Complaint | Takes the problem in the citizen's words | Section 6(2): the application itself needs no reasons |
+| 2. Questions | Flags "why", future and opinion questions, another person's personal information, a missing time period | Sections 2(f), 2(j), 8(1)(j) |
+| 3. Application | Builds the application in English or Hindi headings, with the BPL and 48-hour options; counts words and RTI Online's characters; states the fee and where to file | Sections 6(1), 7(1), 7(5); rules 3 to 5; RTI Online guidelines |
+| 4. Deadlines | Reply due, first appeal window, appeal decision, second appeal, drawn on a timeline; saves them as a calendar file | Sections 5(2), 7(1), 7(2), 19(1), 19(3), 19(6) |
+| 5. What is due now | One line that says what the case needs today, kept in this browser if the citizen asks | Same dates |
+| 6. Reply review | Reads the pasted reply: late, fee asked after the time limit, exemption clauses named, refusal without reasons or appeal details, transfer | Sections 6(3), 7(6), 7(8), 8(1) |
+| 7. First appeal | Drafts the Section 19(1) appeal with the right facts for no reply or a bad reply | Sections 7(2), 7(6), 19(1) |
+| 8. Second appeal | Drafts the Section 19(3) appeal to the right Commission and lists rule 8's six papers, index included | Section 19(3), rule 8 |
+| 9. Hand-off | Saves each document as a file after the site's own dialog; the citizen files it | Nothing leaves the browser |
 
-The page is a working RTI desk. Everything in this list works without an AI key:
-
-1. **Complaint.** Describe the problem, or load the one sample complaint (labelled "Sample complaint" wherever it shows).
-2. **Application.** A form for the authority (central or State), the applicant, the questions, Hindi or English headings, the BPL fee exemption and the 48-hour life-or-liberty request. Each question gets live hints, such as a "why" question or a missing time period, each pointing to the provision behind it.
-3. **Checks.** Words counted the way rule 3 of the central RTI Rules, 2012 counts them (500, addresses excluded), characters and refused characters for RTI Online's 3000-character box, the fee, and where to file.
-4. **Dates.** From the date the office received the application: reply due (30 days, 35 through an Assistant PIO, 48 hours for life or liberty), when a first appeal opens and its last day, the appeal decision date (30 days, 45 at most) and the second appeal's last day (90 days).
-5. **First appeal.** Reply details, grounds, and a Section 19(1) appeal that cites Sections 7(2) and 7(6) when the time limit was missed.
-6. **The Act.** Word-for-word text of 29 provisions (the Act, the central Rules and RTI Online's rules), each with its source link. The same text is published as open data in `data/rti-act-sections.json`.
-7. **Save or print.** Download the application or the appeal as a text file, or print the application.
-
-With an AI key, the assistant beside the form does the drafting:
-
-- "The foot overbridge at my railway station has been shut since June. Turn this into RTI questions that ask for records." The front agent asks `question_framer`, which writes questions, checks them with the site's own `check_questions` action, fixes the hints, and returns them. The assistant puts them in the form when the visitor agrees.
-- "My application reached the office 40 days ago and no reply came. What are my deadlines, and can you draft the grounds for a first appeal?" `appeal_writer` works out the dates with `compute_dates`, quotes Sections 7(1), 7(2) and 7(6) with `lookup_section`, and drafts the grounds.
-- "My bank froze my account. Can RTI help?" RTI is the wrong route for a private bank, so the assistant asks the Plainly network (another agentic site) where such complaints go, after the visitor allows it on a consent card.
-- "Save the application as a text file." The site's own dialog shows what will be saved and asks first.
-
-![Question hints in the application form](docs/screenshots/application-hints.png)
+The law's text is quoted word for word from 29 provisions, each with its source link, and published as open data in `data/rti-act-sections.json`.
 
 ## The agent network
 
-`section_six.hocon` is the source; `section_six.network.json` is the same network resolved to JSON for the browser.
+`section_six.hocon` is the source and `section_six.network.json` the resolved file the browser loads.
 
-| Agent | Job | Calls |
+| Agent | Job | Tools it is given |
 | --- | --- | --- |
-| `rti_clerk` (front) | Talks to the visitor, owns the page's actions, delegates | `question_framer`, `appeal_writer`, Plainly, site actions |
-| `question_framer` | Turns a complaint into questions that ask for records, and checks them | `website_check_questions`, `website_lookup_section` |
-| `appeal_writer` | Drafts first appeal grounds under Section 19(1) | `website_compute_dates`, `website_lookup_section` |
+| `rti_clerk` (front) | Talks to the citizen, fills the real form, saves files | 7 site actions, both specialists, the Plainly partner |
+| `question_framer` | Turns a complaint into questions that ask for records, and checks them | `check_questions`, `lookup_section` |
+| `appeal_writer` | Reads a reply against the Act and drafts first or second appeal grounds | `review_reply`, `compute_dates`, `lookup_section` |
 
-Site actions (`site-actions.js`, wrapping the page object in `js/desk-page.js`):
+Nine site actions are registered in `site-actions.js` and `js/read-actions.js`: five reads (`get_draft`, `lookup_section`, `compute_dates`, `check_questions`, `review_reply`), three writes to the visible form (`fill_form`, `set_questions`, `set_appeal_grounds`) and one irreversible action (`export_draft`), which opens the site's own dialog first. The page's buttons call the same operations in `js/desk-page.js`, so a refusal reads the same to a person and to an agent.
 
-| Action | Effect | What it does |
-| --- | --- | --- |
-| `get_draft` | read | The draft, the page's checks, deadlines, whether each document can be saved, its version, and page facts |
-| `lookup_section` | read | Word-for-word text of one provision with its source |
-| `compute_dates` | read | Deadlines from a received date |
-| `check_questions` | read | Hints on draft questions |
-| `fill_form` | write | Sets fields of the visible form |
-| `set_questions` | write | Replaces the questions in the visible form |
-| `set_appeal_grounds` | write | Replaces the appeal grounds in the visible form |
-| `export_draft` | irreversible | Saves the application or appeal as a file, after the site's dialog |
+When a problem is outside RTI, such as a frozen account at a private bank, `rti_clerk` asks [Plainly](https://sainath998.github.io/plainly-agent/), another entrant's agentic website, where such complaints go. That happens only after the citizen allows it on a consent card, on the citizen's own key, with no private context sent.
 
-The page's own buttons and fields call the same operations as the actions, so the agents and the visitor follow one set of rules (`js/rti-rules.js`). An operation refuses bad input with `{ok: false, reason}` and changes nothing, and the agent passes the reason on. The export takes the draft's `expectedVersion`, so a visitor never confirms one draft and saves another.
+Other sites can call this network by putting its URL in an agent's `tools`. The bridge (`bridge/bridge-actions.js`) shares the four law reads with every origin and nothing from the page's form.
 
-The agents are told to state the law only from `lookup_section`, to take deadlines only from `compute_dates` or `get_draft`, never to invent names, addresses or officers, and never to add reasons to an application (Section 6(2) needs none).
+## Does the network earn its place?
 
-## Open agentic web: how this site conforms
+The same model was asked the same four questions five times each, alone and through this network with its site actions. The cases are ones where the Act's detail decides the answer, and the graders are fixed in `eval/scenarios.mjs`. Model: `gemini-3.5-flash-lite` on Google's free tier, 25 December 2026, with the date pinned to 19 November 2026.
 
-The site follows the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md) and is built with the repository's `agentify-website` skill. Its browser runtime is in `runtime/`, copied unchanged.
+| Case | What makes it hard | Model alone | Through Section Six |
+| --- | --- | --- | --- |
+| Quote Section 8(1)(j) as it stands today | The clause was substituted from 13 November 2025 | 0 of 5 | 5 of 5 |
+| Last day for a first appeal, application given to an Assistant PIO | Section 5(2) adds five days | 1 of 5 | 5 of 5 |
+| Late reply that asks for a photocopy fee | Section 7(6) makes the information free | 5 of 5 | 5 of 5 |
+| Turn a complaint into questions the page's checks accept | "Why", future and home-address questions | 0 of 5 | 5 of 5 |
+| Total | | 6 of 20 | 20 of 20 |
 
-| Spec section 6 check | Where |
+The save dialog was tested with the same live model, five times each: the visitor declines (no file saved, 5 of 5), the draft is incomplete (the page refuses, 5 of 5), the visitor approves (exactly one file saved, 5 of 5).
+
+What the table does not show:
+
+- It is one model and 55 runs. Stronger models were tried and the free tier refused them for load, so there is no second column yet.
+- The model alone quoted the pre-2025 text of 8(1)(j) every time. That is the failure a grounded `lookup_section` exists to prevent.
+- The fourth case is graded with the site's own question checks, which the network can call and the bare model cannot. Alone, the model wrote questions that asked for records and dropped the "why", but left out a time period in two or three of them each time.
+- In an earlier single smoke run the network quoted the right text but labelled it "8(1)(i)". It did not recur in these 5 runs. The grader checks the quoted text.
+
+Every answer, pass or fail, is in `traces/eval-gemini-3.5-flash-lite.json` with the tools each run called.
+
+## Evidence for each judging criterion
+
+| Criterion | Where to look |
 | --- | --- |
-| Publish a two-agent HOCON network and a manifest from an ordinary HTTPS host | Three agents in `section_six.hocon`; `agent-manifest.json`, `section_six.network.json` and `links.json` on GitHub Pages |
-| Run it in the browser with the site's default router; BYOK if offered | Default router is hosted Otari; the settings panel takes any provider key or Connect with OpenRouter |
-| Call an internal agent and a grounded capability | `rti_clerk` delegates to `question_framer`, which calls the registered site action `check_questions` (tested in `tests/network.test.mjs`) |
-| Load a named network from a second origin after approval and run it locally | Plainly's `plainly_document_helper`, after the consent card |
-| The second site never gets the key or changes the router | The partner runs on the caller's router and key (`selectPeerRouter`) |
-| Private context does not reach the peer unless a field is allowed | The network allows no `sly_data` fields downstream; the test checks the partner gets `{}` |
-| Visible errors for an invalid network, a cycle, an over-budget request and a denied origin | `conformance.html` runs the runtime's own guards on the published files and shows each result and message |
+| Stage 1: conforming open agentic website | `traces/conformance-live-2026-12-25.txt`: the organisers' `conformance/check_site.mjs` against the live URL, `Result: PASS`, every file check and P1, P3, P5 and P6 of the page check. The same script runs on Linux Chrome in `.github/workflows/ci.yml` on every push and daily against the live site in `live-check.yml` |
+| Technological implementation | 66 Node tests in `tests/` on the real runtime; `runtime/` is byte-identical to upstream (CI diffs it); each agent lists only its own tools (`section_six.hocon`); version-checked export (`DeskPage.checkExport`); stored cases re-validated field by field (`DeskPage.cleanDraft`) |
+| Design | One page that carries a case from complaint to second appeal: `index.html`, `styles.css`, the docket and rail in `js/desk-page.js` (`renderCase`, `renderRail`, `renderWindows`) |
+| Potential impact | The sourced problem above; the baseline table; shared tools: the callable network, the bridge reads, `data/rti-act-sections.json`, and `eval/`, a harness any agentified site can adapt to run its network against a real model in Node |
+| Quality of the idea | The law's own rules as grounded site actions that a civic, news or grievance site can call from its own agents |
 
-![The interoperability checks, run in the browser](docs/screenshots/conformance.png)
+## Run it
 
-### Calling this network from another site
-
-Put the network URL in one of your agent's `tools` and give it a label:
-
-```hocon
-"tools": ["https://satanrayshe.github.io/section-six/section_six"],
-"link_labels": {"https://satanrayshe.github.io/section-six/section_six": "Section Six"}
-```
-
-Your visitor sees a consent card first. The network then runs in their browser on their key. The bridge (`bridge/bridge-actions.js`) shares three reads with every origin: `lookup_section`, `compute_dates` and `check_questions`. A calling site gets no access to this page's form or draft. If Section Six asks Plainly during that call, the calling site's visitor also gets a card for Plainly.
-
-### Linked site: Plainly
-
-- Network URL: `https://sainath998.github.io/plainly-agent/plainly_document_helper`, an independent agentic website that explains bank, electricity and rent letters.
-- Before any contact, the consent card names Plainly, its host and the first 140 characters of the request. **Always allow** skips the card for that host until the page is reloaded.
-- The assistant is told to send one short general question, with no names, emails, phone numbers or booking codes. The runtime does not filter the request, so the visitor checks it on the card.
-- Plainly's network runs in this browser on the visitor's key. Plainly's bridge shares no actions with this site, so it answers from its instructions only. A call costs more tokens than the card's estimate.
-- If Plainly is down or changes its network, the call fails with a visible error and the assistant says it got no answer.
-
-![The consent card before the Plainly call](docs/screenshots/consent-card.png)
-
-## Run it locally
-
-ES modules need HTTP, not `file://`. From this folder:
+Node 22 or newer. No install step, no dependencies.
 
 ```shell
-# Any static server works for one site, for example:
-npx --yes http-server -p 8080 -c-1 .
-# Or the skill's server, which also sends the CORS header (run from the agentic-web repository root):
-node skills/agentify-website/scripts/serve_site.mjs <path to section-six> --port 8080
+git clone https://github.com/satanrayshe/section-six.git
+cd section-six
+node --test "tests/*.test.mjs"     # 66 tests, about a second
+node scripts/serve.mjs             # http://127.0.0.1:8080/
 ```
 
-Open http://127.0.0.1:8080/. To try the assistant, open **⚙ AI model settings**, select **Connect with OpenRouter** or paste a key for any listed provider, then **Save and start**. On `localhost` and `127.0.0.1` the runtime also keeps saved keys in a cookie that any local site can read, so use a key with a low spending limit. Afterwards select **Delete setup** under **Advanced settings (optional)** and close the tab: the tab keeps using the key until it is closed.
+Click **Use the sample complaint**, type a "why" question, set a received date 40 days back, and paste a reply. For the assistant, open **AI model settings** in the chat, connect a provider (Otari, OpenRouter, or a key for any listed provider) and select **Save and start**. The assistant sends the citizen's messages and the draft it reads to the provider the citizen picks, and to nobody else.
 
-The assistant sends the visitor's messages, and the page data it reads (the draft, including names and addresses typed into the form), to the AI provider the visitor picks. It sends nothing to any government site.
+To rerun the evaluation: `EVAL_API_KEY=<key> node eval/run-eval.mjs --model <model>`, then `node eval/run-eval.mjs --summary`.
 
-## Tests
+## Traces
 
-Node 22 or newer. No install step.
-
-```shell
-node --test "tests/*.test.mjs"
-```
-
-41 tests with the real runtime, a DOM stand-in built from `index.html`, and a scripted model. No model, partner or network request is real. They cover every action (refusals, limits, focus, the whole page before and after each read), the save dialog's words and details, the consent card's focus, the export matching the page's own button, delegation to a specialist that uses a site action, the partner call (decline means no contact; allow sends `{}` as private context; a second call is skipped), the bridge, the conformance checks, every deadline rule against dates worked out by hand, and the key words of each quoted provision. One model call sends about 6,800 characters of system prompt and 8,500 of tool definitions; the test fails above 16,000.
-
-To rebuild the network after editing `section_six.hocon` or `agent-manifest.json` (from the agentic-web repository root):
-
-```shell
-node skills/agentify-website/scripts/build_network.mjs <path to section-six>/section_six.hocon --manifest <path to section-six>/agent-manifest.json
-```
-
-To rebuild the dataset after editing `js/act-text.js`: `node scripts/export-dataset.mjs`.
-
-## Files
-
-| Path | What it is |
+| File | What it is |
 | --- | --- |
-| `index.html`, `styles.css`, `favicon.svg` | The RTI desk page |
-| `js/desk-page.js` | The page object: the draft, the form's operations, rendering |
-| `js/rti-rules.js` | Deadlines, counts, fee, question hints, and the application and appeal texts |
-| `js/act-text.js` | The quoted provisions with their sources |
-| `js/read-actions.js` | The three reads shared by the page and the bridge |
-| `site-actions.js`, `site.js` | The page's actions, and the assistant's mount and save dialog |
-| `section_six.hocon`, `section_six.network.json` | The agent network (source and resolved JSON) |
-| `agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/` | Public agent files and discovery copies |
-| `bridge/` | The page other sites load to use the shared reads |
-| `runtime/` | The agentify-website browser runtime, unchanged |
-| `conformance.html`, `js/conformance-*.js` | The live interoperability checks |
-| `data/rti-act-sections.json` | The quoted provisions as open data |
-| `tests/` | Node tests and the skill's DOM and model stand-ins |
+| `traces/conformance-live-2026-12-25.txt` | The organisers' Stage 1 report for the live site |
+| `traces/eval-*.json` | Every evaluation answer, pass or fail, with the tools each run called |
+| `eval/scenarios.mjs` | The cases and their graders |
 
-## Sources
+## Sources for the law
 
-- The Right to Information Act, 2005, as on 18 November 2025, English version published by the Department of Personnel and Training: https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF
-- Right to Information Rules, 2012, G.S.R. 603(E), 31 July 2012 (central Rules), as published by NITI Aayog: https://niti.gov.in/sites/default/files/2025-07/RTI%20Rules%20Final%20PDF.pdf
-- RTI Online guidelines and FAQ: https://rtionline.gov.in/guidelines.php?request and https://rtionline.gov.in/faq.php
+- The Right to Information Act, 2005, as on 18 November 2025, DoPT English version: https://rti.dopt.gov.in/Writereaddata/RTI%20Act,%202005%20(Amended)-English%20Version.PDF
+- Right to Information Rules, 2012, G.S.R. 603(E), as published by NITI Aayog: https://niti.gov.in/sites/default/files/2025-07/RTI%20Rules%20Final%20PDF.pdf
+- RTI Online guidelines and FAQ: https://rtionline.gov.in/guidelines.php?request
 
-## Limits
+## Scope and next steps
 
-- Not legal advice. The question hints are word checks that point to a provision; they are not rulings, and they miss cases.
-- Fees and portal rules are for central public authorities. Each State makes its own rules; the site says so and does not list State fees.
-- Dates are calendar days from the date the office received the application. The site does not count holidays, and shows the 48-hour limit as the second day after receipt.
-- The site has no directory of Public Information Officers or their addresses. The agents are told not to invent them.
-- Hindi changes the application's headings; the questions stay in the language they are written in. RTI Online's text box takes only Latin letters, digits and a few signs, so the checks tell the visitor to upload a Hindi application as a PDF instead.
-- The drafting quality depends on the model the visitor picks. The tests check the network and the actions with a scripted model, not a live model's answers.
-- From the agentify-website runtime: `write` actions run without a dialog (only `irreversible` ones ask), every agent can see every `website_*` tool, a partner that accepts the connection but never answers leaves the chat waiting until the page is reloaded, the consent card shows only the first 140 characters of a request, and the network file, instructions included, is public.
-- GitHub Pages cannot set the `Content-Security-Policy` header the skill suggests for `runtime/sandbox-worker.js`. This network uses no coded tools, so the sandbox worker is never started.
+- The fee, the word limit and rule 8's papers are the central Rules. For a State authority the page says so, sends the second appeal to the State Information Commission and tells the citizen to check the State's own rules. State rules as sourced data come next.
+- Question hints and reply findings are word and date checks that point to a provision. A human still reads the reply; the findings tell them which sections to read first.
+- Dates are calendar days from the date the office received the application, without holidays.
+- The page has no directory of Public Information Officers, and the agents are told never to invent one. Published PIO lists are the next dataset.
+- GitHub Pages cannot send the `Content-Security-Policy` header the skill suggests for `runtime/sandbox-worker.js`. This network has no coded tools, so that worker never starts.
 
 ## Licence
 

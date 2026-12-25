@@ -1,0 +1,40 @@
+name: Live site check
+
+# Runs the organisers' current Stage 1 script against the published site, so a change in
+# the script or in the site's hosting shows up here before a judge sees it.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Stage 1 check of the live site (latest script)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the check
+        env:
+          CONFORMANCE_OTARI_API_KEY: ${{ secrets.CONFORMANCE_OTARI_API_KEY }}
+        run: |
+          # Without the secret the script skips its one real model request and says so.
+          if [ -z "$CONFORMANCE_OTARI_API_KEY" ]; then unset CONFORMANCE_OTARI_API_KEY; fi
+          mkdir -p report
+          cd agentic-web
+          git rev-parse HEAD | tee ../report/agentic-web-commit.txt
+          node conformance/check_site.mjs https://satanrayshe.github.io/section-six/ | tee ../report/conformance-live.txt
+          test "${PIPESTATUS[0]}" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-conformance-report
+          path: report/

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The agentic-web commit this site's runtime/ was copied from.
+  AGENTIC_WEB_REF: 2775370b561495317472a1edaf879d1dbf28f353
+
+jobs:
+  tests:
+    name: Node tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test "tests/*.test.mjs"
+
+  conformance:
+    name: Stage 1 conformance check (organisers' script, Chrome)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: ${{ env.AGENTIC_WEB_REF }}
+          path: agentic-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: runtime/ is the upstream runtime, unchanged
+        run: diff -r agentic-web/skills/agentify-website/runtime site/runtime
+      - name: The published network matches its HOCON source
+        run: |
+          cp site/section_six.network.json before.json
+          node agentic-web/skills/agentify-website/scripts/build_network.mjs site/section_six.hocon --manifest site/agent-manifest.json
+          diff before.json site/section_six.network.json
+      - name: Serve the site and run the check
+        run: |
+          node agentic-web/skills/agentify-website/scripts/serve_site.mjs site --port 8080 &
+          sleep 2
+          mkdir -p report
+          cd agentic-web
+          node conformance/check_site.mjs http://localhost:8080/ --local-site --scripted-only | tee ../report/conformance-local.txt
+          test "${PIPESTATUS[0]}" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conformance-report
+          path: report/

@@ -119,6 +119,36 @@ test("question hints point at the right provision", () => {
   assert.equal(RtiRules.checkQuestion("Why?").hints[0].section, "2(j)");
 });
 
+test("question hints catch a why, a forecast or an address asked another way", () => {
+  const codes = (text) => RtiRules.checkQuestion(text).hints.map((hint) => hint.code);
+  // Two questions a live model wrote on its own (traces/, frame_questions, model alone).
+  assert.deepEqual(codes("What are the specific reasons for the delay in completing the repair work of the foot overbridge at Sample Town railway station, which has been shut since June 2026?"), ["why"]);
+  assert.deepEqual(codes("What is the revised, official timeline and expected date for the reopening of the said foot overbridge for public use?"), ["future_or_opinion", "no_period"]);
+  assert.deepEqual(codes("Explain the delay in the repair since June 2026."), ["why"]);
+  assert.deepEqual(codes("The name and residential address of the contractor's owner, as held on 1 June 2026."), ["personal_information"]);
+  // "from" names a sender as often as a period, so alone it is not a time period.
+  assert.deepEqual(codes("Provide copies of all letters received from the contractor."), ["no_period"]);
+  // Asking for the records that hold a reason or a planned date is what the Act allows.
+  assert.deepEqual(codes("Copies of the file notings that record the reasons for the delay from 1 June 2026 to the date of this application."), []);
+  assert.deepEqual(codes("A copy of the work order showing the expected date of completion, as it stood on 1 June 2026."), []);
+  // A person may ask for their own records.
+  assert.deepEqual(codes("Copies of my own medical board report dated 3 May 2026."), []);
+  assert.deepEqual(codes("Medical records of the officer for 2025."), ["personal_information"]);
+  assert.deepEqual(codes("The mobile number of our district medical officer, as recorded in 2026."), ["personal_information"]);
+  assert.deepEqual(codes("Copies of my medical board report of 2026 and the home address of the officer who signed it."), ["personal_information"]);
+  // A number or label in front changes nothing.
+  assert.deepEqual(codes("1. Explain the delay in the repair since June 2026."), ["why"]);
+  assert.deepEqual(codes("(a) Please explain the delay since June 2026."), ["why"]);
+  assert.deepEqual(codes("Q1: Justify the expenditure in 2026."), ["why"]);
+  // A range without a year is still a period.
+  assert.deepEqual(codes("Copies of the muster rolls from 1 June to 30 September."), []);
+  assert.deepEqual(codes("Copies of letters from 01/06/26 to 30/09/26."), []);
+  // Records that state a reason, a date or a timeline are records.
+  assert.deepEqual(codes("Copies of the work order showing by when the contractor was to finish, dated 2026."), []);
+  assert.deepEqual(codes("What is the name of the officer who fixed the timeline in the work order dated 1 June 2026?"), []);
+  assert.deepEqual(codes("Copies of the file notings recording what were the reasons for the delay since June 2026."), []);
+});
+
 test("RTI Online's box: refused characters and counts", () => {
   assert.deepEqual(RtiRules.portalBadCharacters("Rs. 10; ₹ 'copy' (A-3) 50% & more?"), [";", "₹", "'"]);
   assert.deepEqual(RtiRules.portalBadCharacters("1. Copies, from 1/6/2026: all @ office_a \\ b"), []);

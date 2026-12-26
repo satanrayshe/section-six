@@ -159,21 +159,32 @@ export class RtiRules {
       });
       return {words: 0, hints: hints};
     }
-    if (/\bwhy\b/i.test(value) || value.includes("क्यों")) {
+    // The question without a leading number or label, such as "1." or "(a)".
+    const body = value.replace(/^\W*((q\s*)?\d{1,2}|[a-z])\s*[.):]\s*/i, "").replace(/^\W+/, "");
+    // "Why", or the same thing asked as "explain" or "what are the reasons". Those forms
+    // count only at the start: a request for the records that hold the reasons is fine.
+    if (/\bwhy\b/i.test(value) || /^((please|kindly)\s+)?(explain|justify|clarify)\b|^what (is|are|was|were) the (\w+ ){0,2}reasons?\b/i.test(body) || value.includes("क्यों")) {
       hints.push({
         code: "why",
         message: "This asks the officer to explain why. The Act gives a right to information held by the public authority (Section 2(j)). Ask for the records that would show the reason, such as file notings, orders or letters.",
         section: "2(j)",
       });
     }
-    if (/\b(when will|will you|will the|should|would you|do you think|is it (fair|right|legal|justified|proper))\b/i.test(value)) {
+    // A forecast asked as "by when" or "what is the expected date" counts only at the start,
+    // so a copy of the work order "showing the expected date" is not flagged.
+    if (/\b(when will|will you|will the|should|would you|do you think|is it (fair|right|legal|justified|proper))\b/i.test(value)
+      || /^by when\b|^what (is|are) the (\w+,? ){0,4}(expected|likely|probable)\b|^what (is|are) the (\w+,? ){0,3}timeline\b/i.test(body)) {
       hints.push({
         code: "future_or_opinion",
         message: "This asks about the future or for an opinion. Ask for records that exist now, such as the completion date written in a work order or contract.",
         section: "2(f)",
       });
     }
-    if (/\b(aadhaar|aadhar|pan card|pan number|bank account|medical|home address|mobile number|phone number|salary slip|income tax return|caste certificate|date of birth)\b/i.test(value)) {
+    // A person may ask for their own records, so "my medical report" is not flagged. Only
+    // that mention is set aside: anything else personal in the question still counts.
+    const personal = "(aadhaar|aadhar|pan card|pan number|bank account|medical|home address|residential address|mobile number|phone number|salary slip|income tax return|caste certificate|date of birth)";
+    const others = value.replace(new RegExp(`\\b(my|our)\\s+(own\\s+)?${personal}\\b`, "gi"), "");
+    if (new RegExp(`\\b${personal}\\b`, "i").test(others)) {
       hints.push({
         code: "personal_information",
         message: "This may ask for a person's personal information. Section 8(1)(j), as substituted with effect from 13 Nov 2025, exempts information which relates to personal information.",
@@ -188,7 +199,9 @@ export class RtiRules {
       });
     }
     const hasPeriod = /\b(19|20)\d{2}\b/.test(value)
-      || /\b(from|between|since|period|till|until|to date|dated|last \w+ (days|months|years))\b/i.test(value);
+      || /\b(between|since|period|till|until|to date|dated|last \w+ (days|months|years))\b/i.test(value)
+      // "from" names a sender as often as a period, so it counts only with a date or an end.
+      || /\bfrom\s+\d|\bfrom\b[^.]{0,40}\b(to|onwards)\b/i.test(value);
     if (!hasPeriod) {
       hints.push({
         code: "no_period",
@@ -812,6 +825,9 @@ export class RtiRules {
     lines.push(`5. First appeal to the First Appellate Authority, ${authority}, filed on ${label(draft.appeal.filedOn)}.`);
     if (draft.appeal.decisionOn) {
       lines.push(`6. Order of the First Appellate Authority: received on ${label(draft.appeal.decisionOn)}.`);
+    } else if (!draft.appeal.filedOn) {
+      // No first appeal is on the page yet, so nothing can be said about its order.
+      lines.push("6. Order of the First Appellate Authority: [enter the first appeal's dates in step 4]");
     } else {
       const due = at.first_appeal_decision_due ? ` (by ${at.first_appeal_decision_due.dateLabel})` : "";
       lines.push(`6. Order of the First Appellate Authority: no order was received within the time in Section 19(6)${due}.`);

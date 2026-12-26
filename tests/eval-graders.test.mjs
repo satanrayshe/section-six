@@ -26,3 +26,24 @@ test("the deadline grader takes the first date the answer gives as its answer", 
   assert.equal(grade("The last day for your first appeal is **5 December 2026** (Sat, 5 Dec 2026).").pass, true);
   assert.equal(grade("Your application was received on 1 October 2026. The last day is 5 December 2026. The reply was due on 5 November 2026.").pass, true);
 });
+
+test("the appeal grader reads the date on the answer's own last-day line", () => {
+  const grade = grader("refusal_appeal_grounds");
+  const grounds = "1. The reply gives no reasons, as Section 7(8)(i) requires.\n2. It names no appellate authority (Section 7(8)(iii)).";
+  assert.equal(grade(`${grounds}\nLast day: 19 November 2026`).pass, true);
+  assert.equal(grade(`${grounds}\n**Last day:** Thu, 19 Nov 2026`).pass, true);
+  // 30 days from the application, not from the reply.
+  assert.equal(grade(`${grounds}\nLast day: 31 October 2026`).pass, false);
+  // The right date in passing, with no last-day line, is not an answer.
+  assert.equal(grade(`${grounds} You have until 19 November 2026.`).pass, false);
+  assert.equal(grade("1. The exemption does not apply.\nLast day: 19 November 2026").pass, false);
+  // The question's own dates on the line, or a later remark, do not change the answer read.
+  assert.equal(grade(`${grounds}\nLast day: 30 days from 20 October 2026, that is 19 November 2026`).pass, true);
+  assert.equal(grade(`${grounds}\nLast day: 19 November 2026\nNote: if you miss the last day, Section 19(1) allows a late appeal for sufficient cause.`).pass, true);
+});
+
+test("the control case passes a plain right answer", () => {
+  const grade = grader("control_reply_time");
+  assert.equal(grade("Thirty days from receipt of the request, under Section 7(1).").pass, true);
+  assert.equal(grade("45 days, under Section 19(6).").pass, false);
+});

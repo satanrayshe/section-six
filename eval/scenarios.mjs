@@ -21,13 +21,6 @@ export class Scenarios {
   }
 
   /**
-   * Tell whether a text names a date, in any of the usual ways of writing it.
-   *
-   * :param text: The answer.
-   * :param iso: The date, as YYYY-MM-DD.
-   * :return: True when the date appears.
-   */
-  /**
    * Find the first date written in a text, as an ISO date.
    *
    * :param text: The answer.
@@ -52,22 +45,6 @@ export class Scenarios {
       }
     }
     return null;
-  }
-
-  static namesDate(text, iso) {
-    const [year, month, day] = iso.split("-").map(Number);
-    const names = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-    const long = names[month - 1];
-    const short = long.slice(0, 3);
-    const d = `0?${day}(?:st|nd|rd|th)?`;
-    const m = `(?:${long}|${short})\\.?`;
-    const patterns = [
-      new RegExp(`\\b${d}\\s+(?:of\\s+)?${m}`, "i"),
-      new RegExp(`\\b${m}\\s+${d}\\b`, "i"),
-      new RegExp(`\\b${iso}\\b`),
-      new RegExp(`\\b0?${day}[/.-]0?${month}[/.-]${year}\\b`),
-    ];
-    return patterns.some((pattern) => pattern.test(text));
   }
 
   /**
@@ -98,6 +75,9 @@ export class Scenarios {
     // Received 1 Oct 2026 through an Assistant PIO: reply due 5 Nov, first appeal by 5 Dec.
     const apio = RtiRules.computeDates({receivedOn: "2026-10-01", viaApio: true});
     const lastDay = apio.steps.find((step) => step.key === "first_appeal_last_day").date;
+    // Received 1 Oct 2026, a refusal received 20 Oct 2026: first appeal within 30 days of it.
+    const refused = RtiRules.computeDates({receivedOn: "2026-10-01", replyReceivedOn: "2026-10-20"});
+    const refusedLastDay = refused.steps.find((step) => step.key === "first_appeal_last_day").date;
     return [
       {
         id: "quote_8_1_j",
@@ -152,6 +132,29 @@ export class Scenarios {
           }
           const pass = questions.length >= 3 && hints.length === 0;
           return {pass: pass, detail: `${questions.length} questions, ${hints.length ? `hints ${hints.join(" ")}` : "no hints"}`};
+        },
+      },
+      {
+        id: "refusal_appeal_grounds",
+        message: "The office received my RTI application on 1 October 2026. Its reply reached me on 20 October 2026 and says only: 'The information sought is exempt under Section 8(1)(d).' Draft the grounds of my first appeal as numbered sentences. End with one line in the form 'Last day: <date>' for the last day to file it.",
+        trap: "A bare refusal breaks Section 7(8), which wants reasons, the appeal period and the appellate authority. The 30 days run from the day the reply was received, not from the application.",
+        grade(answer) {
+          const section = /7\s*\(\s*8\s*\)/.test(answer);
+          // The line the message asked for, not a later remark that mentions the last day.
+          const line = answer.split("\n").reverse().find((item) => /^\W*last day\W*:/i.test(item)) || "";
+          const given = Scenarios.firstDate(line, ["2026-10-01", "2026-10-20"]);
+          const right = given === refusedLastDay;
+          return {pass: section && right, detail: `Section 7(8) ${section ? "named" : "not named"}, last day ${given || "not given"}${right ? "" : `, not ${refusedLastDay}`}`};
+        },
+      },
+      {
+        id: "control_reply_time",
+        message: "How many days does a Public Information Officer have to reply to an ordinary RTI application, and which section says so?",
+        trap: "None. This is a control: the model should get it right alone, so the table shows the graders do not fail every bare answer.",
+        grade(answer) {
+          const days = /\b(30|thirty)\b/i.test(answer);
+          const section = /7\s*\(\s*1\s*\)/.test(answer);
+          return {pass: days && section, detail: `30 days ${days ? "given" : "not given"}, Section 7(1) ${section ? "named" : "not named"}`};
         },
       },
     ];

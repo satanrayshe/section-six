@@ -16,7 +16,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can turn your complaint into RTI questions that ask for records, check the dates the Act gives you, quote the Act, and draft a first appeal. I fill in the form on this page; you file it yourself.";
+  static GREETING = "I can turn your complaint into RTI questions that ask for records, work out the dates the Act gives you, quote the Act, read the officer's reply against it, and draft the grounds of a first or second appeal. I fill in the form on this page; you file it yourself.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

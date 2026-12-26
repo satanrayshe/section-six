@@ -41,7 +41,7 @@
         <tbody>
           <tr><th scope="row"><code>rti_clerk</code> (front)</th><td>Talks to the visitor, owns the page's actions, delegates framing and appeals.</td><td><code>question_framer</code>, <code>appeal_writer</code>, Plainly (partner site), site actions</td></tr>
           <tr><th scope="row"><code>question_framer</code></th><td>Turns a complaint into questions that ask for records, and checks them.</td><td><code>website_check_questions</code>, <code>website_lookup_section</code></td></tr>
-          <tr><th scope="row"><code>appeal_writer</code></th><td>Drafts first appeal grounds under Section 19(1).</td><td><code>website_compute_dates</code>, <code>website_lookup_section</code></td></tr>
+          <tr><th scope="row"><code>appeal_writer</code></th><td>Reads the officer's reply against the Act and drafts the grounds of a first appeal (Section 19(1)) or a second appeal (Section 19(3)).</td><td><code>website_review_reply</code>, <code>website_compute_dates</code>, <code>website_lookup_section</code></td></tr>
         </tbody>
       </table></div>
       <h3>Site actions</h3>
@@ -52,10 +52,11 @@
           <tr><td><code>lookup_section</code></td><td>read</td><td>Word-for-word text of a provision, with its source.</td></tr>
           <tr><td><code>compute_dates</code></td><td>read</td><td>Reply, first appeal and second appeal deadlines from a received date.</td></tr>
           <tr><td><code>check_questions</code></td><td>read</td><td>Hints on draft questions (why-questions, opinions, personal information, missing period).</td></tr>
+          <tr><td><code>review_reply</code></td><td>read</td><td>Findings on a reply's text: late, a fee asked after the time limit, the exemption clauses named, a refusal without reasons or appeal details, a transfer.</td></tr>
           <tr><td><code>fill_form</code></td><td>write</td><td>Sets fields of the visible form. The visitor can change them back.</td></tr>
           <tr><td><code>set_questions</code></td><td>write</td><td>Replaces the questions in the visible form.</td></tr>
-          <tr><td><code>set_appeal_grounds</code></td><td>write</td><td>Replaces the appeal grounds in the visible form.</td></tr>
-          <tr><td><code>export_draft</code></td><td>irreversible</td><td>Saves the application or appeal as a file. A dialog asks the visitor first.</td></tr>
+          <tr><td><code>set_appeal_grounds</code></td><td>write</td><td>Replaces the grounds of the first or the second appeal in the visible form.</td></tr>
+          <tr><td><code>export_draft</code></td><td>irreversible</td><td>Saves the application, either appeal or the deadlines calendar as a file. A dialog asks the visitor first.</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -66,7 +67,7 @@
         <li><a href="agent-manifest.json">agent-manifest.json</a>: the network, its front agent, the default router (hosted Otari), the closed peer policy and the site actions.</li>
         <li><a href="section_six.hocon">section_six.hocon</a>: the source of the network. <a href="section_six.network.json">section_six.network.json</a> is the same network resolved to JSON for the browser.</li>
         <li><a href="links.json">links.json</a>: the publisher's link map (no named links).</li>
-        <li><a href="bridge/action-bridge.html">bridge/action-bridge.html</a>: the page other sites load in a hidden frame to use the three shared reads.</li>
+        <li><a href="bridge/action-bridge.html">bridge/action-bridge.html</a>: the page other sites load in a hidden frame to use the four shared reads.</li>
         <li><a href="runtime/README.md">runtime/</a>: the agentify-website browser runtime, copied unchanged.</li>
         <li><a href="data/rti-act-sections.json">data/rti-act-sections.json</a>: the quoted provisions as open data.</li>
       </ul>
@@ -75,7 +76,7 @@
     <section id="call" class="folio folio-plain" aria-labelledby="call-heading">
       <h2 id="call-heading">Call this network from your site</h2>
       <p>Network URL: <code id="network-url">https://satanrayshe.github.io/section-six/section_six</code></p>
-      <p>A civic, news or grievance site can put that URL in an agent's <code>tools</code> list and its origin's agents will run <code>section_six</code> in their own visitor's browser, after a consent card, on their visitor's key. The bridge shares three reads with every origin: <code>lookup_section</code>, <code>compute_dates</code> and <code>check_questions</code>. The draft and the form stay on this site.</p>
+      <p>A civic, news or grievance site can put that URL in an agent's <code>tools</code> list and its origin's agents will run <code>section_six</code> in their own visitor's browser, after a consent card, on their visitor's key. The bridge shares four reads with every origin: <code>lookup_section</code>, <code>compute_dates</code>, <code>check_questions</code> and <code>review_reply</code>, which reads a reply's text that the caller sends. The draft and the form stay on this site.</p>
       <pre class="code">"tools": ["https://satanrayshe.github.io/section-six/section_six"],
 "link_labels": {"https://satanrayshe.github.io/section-six/section_six": "Section Six"}</pre>
       <p>Section Six itself calls one partner: <a href="https://sainath998.github.io/plainly-agent/" rel="noopener">Plainly</a> (<code>https://sainath998.github.io/plainly-agent/plainly_document_helper</code>), an independent agentic site that explains bank, electricity and rent letters. The assistant asks it only after you allow it on a card, and the request carries no personal details.</p>

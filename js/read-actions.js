@@ -1,5 +1,5 @@
-// The three reads that need no page: quote a provision, work out deadlines and check
-// questions. site-actions.js offers them to this page's agents, and
+// The four reads that need no page: quote a provision, work out deadlines, check
+// questions and review a reply's text. site-actions.js offers them to this page's agents, and
 // bridge/bridge-actions.js shares the same definitions with other agentic sites.
 import { ActText } from "./act-text.js";
 import { RtiRules } from "./rti-rules.js";
@@ -137,12 +137,6 @@ export class ReadActions {
   }
 
   /**
-   * Check questions.
-   *
-   * :param args: {questions}.
-   * :return: {ok: true, questions}: each question's number, text, words and hints.
-   */
-  /**
    * Set by the site's own page: returns the review of the reply pasted there. Other
    * sites, through the bridge, have no page and must send the reply's text.
    */
@@ -161,6 +155,12 @@ export class ReadActions {
     return RtiRules.reviewReply(args);
   }
 
+  /**
+   * Check questions.
+   *
+   * :param args: {questions}.
+   * :return: {ok: true, questions}: each question's number, text, words and hints.
+   */
   static checkQuestions(args) {
     return {ok: true, questions: RtiRules.checkQuestions(args.questions)};
   }

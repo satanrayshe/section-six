@@ -55,9 +55,6 @@ export class DeskPage {
   };
 
   /**
-   * The text fields fill_form can set, with the draft part each belongs to.
-   */
-  /**
    * The documents the page can save as files.
    */
   static DOCUMENTS = ["application", "first_appeal", "second_appeal", "deadlines_calendar"];
@@ -69,6 +66,9 @@ export class DeskPage {
   static CASE_KEY = "section-six.case.v1";
   static storage = null;
 
+  /**
+   * The text fields fill_form can set, with the draft part each belongs to.
+   */
   static TEXT_FIELDS = {
     authorityName: "application",
     authorityAddress: "application",
@@ -827,13 +827,6 @@ export class DeskPage {
   }
 
   /**
-   * Save the application or the first appeal as a text file on the visitor's device.
-   *
-   * :param args: {document, expectedVersion}.
-   * :return: {ok: true, document, fileName, words, characters, savedOn} or the refusal
-   *   from checkExport.
-   */
-  /**
    * Check that the second appeal can be saved.
    *
    * :param dates: The case's dates.
@@ -880,14 +873,15 @@ export class DeskPage {
    * :return: The same shape as checkExport.
    */
   checkCalendar() {
-    const built = RtiRules.buildCalendar(this.dates());
+    const dates = this.dates();
+    const built = RtiRules.buildCalendar(dates);
     if (!built.ok) {
       return built;
     }
     const today = RtiRules.todayIso();
     const fileName = `rti-deadlines-${today}.ics`;
     const details = {"Document": "Deadlines calendar (.ics), for any calendar app"};
-    for (const step of this.dates().steps) {
+    for (const step of dates.steps) {
       if (RtiRules.CALENDAR_STEPS[step.key] && step.daysFromToday >= 0) {
         details[step.label] = step.dateLabel;
       }
@@ -924,14 +918,20 @@ export class DeskPage {
     return RtiRules.buildCalendar(this.dates()).text;
   }
 
+  /**
+   * Save one of the documents as a file on the visitor's device.
+   *
+   * :param args: {document, expectedVersion}.
+   * :return: {ok: true, document, fileName, words, characters, savedOn} or the refusal
+   *   from checkExport.
+   */
   exportDraft(args) {
     const check = this.checkExport(args);
     if (!check.ok) {
       return check;
     }
     const today = RtiRules.todayIso();
-    const text = this.documentText(check.document);
-    DeskPage.saveFile(check.fileName, text);
+    DeskPage.saveFile(check.fileName, this.documentText(check.document));
     this.lastExport = {document: check.document, fileName: check.fileName, savedOn: today};
     this.renderExportStatus();
     return {
@@ -1154,7 +1154,6 @@ export class DeskPage {
     const next = RtiRules.nextStep(this.draft);
     e["next-step"].textContent = next.message;
     e["next-step"].dataset.key = next.key;
-    e["next-step"].dataset.urgent = String(next.daysLeft !== null && next.daysLeft <= 7);
     this.renderCount(next);
     this.renderRail(next);
     e["reply-findings"].replaceChildren();

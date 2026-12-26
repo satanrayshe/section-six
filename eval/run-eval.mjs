@@ -234,9 +234,6 @@ class Evaluation {
   }
 
   /**
-   * Print a Markdown table of every trace file's pass counts.
-   */
-  /**
    * Grade the stored answers again with the current graders. No model is called. Each
    * trace records the date, so a changed grader is visible in the file.
    */
@@ -266,6 +263,9 @@ class Evaluation {
     }
   }
 
+  /**
+   * Print a Markdown table of every trace file's pass counts.
+   */
   static async summary() {
     const lines = ["| Model | Case | Model alone | Section Six network |", "| --- | --- | --- | --- |"];
     for (const name of (await readdir(Evaluation.TRACES)).filter((entry) => /^eval-.*\.json$/.test(entry)).sort()) {

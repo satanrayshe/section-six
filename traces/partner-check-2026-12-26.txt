@@ -1,0 +1,42 @@
+# The organisers' partner check (skills/agentify-website/scripts/check_partner.mjs at commit 2775370) for this network,
+# read as any other site would read it. Run on 26 Dec 2026 against the live site at commit 1fca06f.
+
+Partner network: https://satanrayshe.github.io/section-six/section_six
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: https://satanrayshe.github.io/section-six/agent-manifest.json (200)
+Read: https://satanrayshe.github.io/section-six/section_six.network.json (200)
+Read: https://satanrayshe.github.io/section-six/links.json (200)
+Read: https://satanrayshe.github.io/section-six/bridge/action-bridge.html (200)
+Read: https://satanrayshe.github.io/section-six/runtime/action-bridge.js (200)
+Read: https://satanrayshe.github.io/section-six/bridge/agent-manifest.json (200)
+Read: https://satanrayshe.github.io/section-six/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://satanrayshe.github.io/section-six/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Section Six website. You help people in India with RTI applications, the officer's reply and the two appeals."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - rti_clerk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      website action get_draft, if the partner's bridge shares it with this site
+      website action lookup_section, if the partner's bridge shares it with this site
+      website action compute_dates, if the partner's bridge shares it with this site
+      website action fill_form, if the partner's bridge shares it with this site
+      website action set_questions, if the partner's bridge shares it with this site
+      website action set_appeal_grounds, if the partner's bridge shares it with this site
+      website action export_draft, if the partner's bridge shares it with this site
+      partner network https://sainath998.github.io/plainly-agent/plainly_document_helper (asks the visitor first)
+  - question_framer: model alibaba/qwen3.8-flash, max_steps 12
+      website action check_questions, if the partner's bridge shares it with this site
+      website action lookup_section, if the partner's bridge shares it with this site
+  - appeal_writer: model alibaba/qwen3.8-flash, max_steps 12
+      website action compute_dates, if the partner's bridge shares it with this site
+      website action lookup_section, if the partner's bridge shares it with this site
+      website action review_reply, if the partner's bridge shares it with this site
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "https://satanrayshe.github.io"
+  tools of the calling agent: "https://satanrayshe.github.io/section-six/section_six"
+  link_labels in the .hocon: "https://satanrayshe.github.io/section-six/section_six": "Section Six Assistant" (suggested; write your own)
+  Tool name the model sees: section_six_section_six
+
+OK: https://satanrayshe.github.io/section-six/section_six can be called from other sites.

@@ -33,6 +33,12 @@ jobs:
           git rev-parse HEAD | tee ../report/agentic-web-commit.txt
           node conformance/check_site.mjs https://satanrayshe.github.io/section-six/ | tee ../report/conformance-live.txt
           test "${PIPESTATUS[0]}" -eq 0
+      - name: Check that other sites can call the network
+        run: |
+          # The organisers' partner check reads the public files the way a calling site's browser does.
+          cd agentic-web/skills/agentify-website
+          node scripts/check_partner.mjs https://satanrayshe.github.io/section-six/section_six | tee ../../../report/partner-check.txt
+          test "${PIPESTATUS[0]}" -eq 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:

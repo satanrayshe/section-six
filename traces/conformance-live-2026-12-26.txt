@@ -1,8 +1,37 @@
 # Stage 1 conformance report for https://satanrayshe.github.io/section-six/
-# Script: cognizant-ai-labs/agentic-web conformance/check_site.mjs at commit 2775370b561495317472a1edaf879d1dbf28f353
-# Run: GitHub Actions, ubuntu-latest, 25 Dec 2026, https://github.com/satanrayshe/section-six/actions/runs/51808440233
-# No model key was set, so the script skipped its one real model request (P2) and says so.
+# Script: cognizant-ai-labs/agentic-web conformance/check_site.mjs at commit 3655714f0182f834c561b78ba012a9c604b569c1
+# Run: GitHub Actions, ubuntu-latest, 26 Dec 2026, https://github.com/satanrayshe/section-six/actions/runs/51930516169
+# Site at commit 1fca06f. No model key was set, so the script skipped its one real model request (P2) and says so.
 
+Key: CONFORMANCE_OTARI_API_KEY is not set, so the check skips the real model request to Otari.
+Key: everything else runs, and the result can still PASS, but it won't confirm that a real model accepts the page's requests.
+Page check: try 1 of up to 3.
+Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
+Page check: turn A sent: "This is an automated check of this site. Please use one of your tools to help me." Waiting for the page (up to 2 minutes).
+Page check:   model request 1 from rti_clerk (11 tools); the check's script answered: call website_get_draft {}.
+Page check:   model request 2 from rti_clerk (11 tools); the check's script answered: its final text.
+Page check: turn A ended: the page showed the answer.
+Page check: turn B sent: "Please go ahead and finish the task now." Waiting for the page (up to 2 minutes).
+Page check:   model request 3 from rti_clerk (11 tools); the check's script answered: call website_get_draft {}.
+Page check:   model request 4 from rti_clerk (11 tools); the check's script answered: call website_lookup_section {"id":"2(f)"}.
+Page check:   model request 5 from rti_clerk (11 tools); the check's script answered: call website_compute_dates {"receivedOn":""}.
+Page check:   model request 6 from rti_clerk (11 tools); the check's script answered: call website_fill_form {}.
+Page check:   model request 7 from rti_clerk (11 tools); the check's script answered: call website_set_appeal_grounds {"grounds":""}.
+Page check:   model request 8 from rti_clerk (11 tools); the check's script answered: call website_set_questions {"questions":["Stage 1 check"]}.
+Page check:   model request 9 from rti_clerk (11 tools); the check's script answered: call website_export_draft {"document":"application","expectedVersion":2}.
+Page check:   model request 10 from rti_clerk (11 tools); the check's script answered: its final text.
+Page check: turn B ended: the page showed the answer.
+Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
+Page check:   model request 11 from rti_clerk (11 tools); the check's script answered: call plainly_agent_plainly_document_helper {"request":"Please ask your partner site for help."}.
+Page check:   the page asked "🔗 Contact Plainly on your behalf? sainath998.github.io · est. ~170 tokens “Please ask your partner site for help.” Allo…".
+Page check:   the check answered No to "🔗 Contact Plainly on your behalf? saina…" (pressed "Decline").
+Page check:   model request 12 from rti_clerk (11 tools); the check's script answered: its final text.
+Page check: turn C ended: the page showed the answer.
+Page check: the real request, visit 1 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
+Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
+Page check:   model request 1 from rti_clerk (11 tools); the check's script answered: its final text.
+Page check: the real request's turn ended: the page showed the answer.
+Page check:   the page sent its request to api.otari.ai, model alibaba/qwen3.8-flash; the check skipped it, since CONFORMANCE_OTARI_API_KEY is not set.
 Conformance check, published files: https://satanrayshe.github.io/section-six/
 Read: https://satanrayshe.github.io/section-six/agent-manifest.json (200)
 Read: https://satanrayshe.github.io/section-six/links.json (200)
